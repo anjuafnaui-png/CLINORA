@@ -6,11 +6,13 @@ export const fieldInput =
   "figma-input w-full h-[21.783px] leading-[21.783px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727]";
 export const fieldLabel = "block font-semibold leading-[21.783px] text-[#101727] text-[19.605px] tracking-[0.196px] mb-[13px]";
 
-export function Checkbox({ checked, onToggle, label, size = 21.783, radius = 5.446, invalid }: { checked: boolean; onToggle: () => void; label: string; size?: number; radius?: number; invalid?: boolean }) {
+export function Checkbox({ id, checked, onToggle, label, size = 21.783, radius = 5.446, invalid }: { id?: string; checked: boolean; onToggle: () => void; label: string; size?: number; radius?: number; invalid?: boolean }) {
   return (
     <button
+      id={id}
       type="button"
       role="checkbox"
+      aria-invalid={invalid || undefined}
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
@@ -28,3 +30,14 @@ export function Checkbox({ checked, onToggle, label, size = 21.783, radius = 5.4
   );
 }
 
+
+export const fieldError = "!border-[#d14343]";
+
+export function FieldError({ id, children }: { id: string; children?: string | null }) {
+  if (!children) return null;
+  return (
+    <p id={id} role="alert" className="m-0 mt-[6px] font-semibold text-[14px] leading-[18px] text-[#d14343]">
+      {children}
+    </p>
+  );
+}

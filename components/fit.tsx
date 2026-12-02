@@ -15,6 +15,7 @@ const DESKTOP = 1024;
  */
 export function FitScreen({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [ready, setReady] = useState(false);
   const pathname = usePathname();
@@ -49,8 +50,19 @@ export function FitScreen({ children }: { children: ReactNode }) {
       el.style.setProperty("--fit-h", `${vh / z}px`);
       el.style.height = z > MIN_ZOOM ? `${vh / z}px` : "";
       setZoom(z);
+      lastH = inner.current?.offsetHeight ?? 0;
     };
+    let lastH = 0;
+    let raf = 0;
+    // Re-fit when the page content grows or shrinks (e.g. error messages appear).
+    const ro = new ResizeObserver(() => {
+      const h = inner.current?.offsetHeight ?? 0;
+      if (Math.abs(h - lastH) < 2) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    });
     fit();
+    if (inner.current) ro.observe(inner.current);
     setReady(true);
     window.addEventListener("resize", fit);
     document.fonts?.ready.then(fit).catch(() => {});
@@ -58,6 +70,8 @@ export function FitScreen({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("resize", fit);
       window.clearTimeout(late);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
     };
   }, [pathname]);
 
@@ -68,7 +82,7 @@ export function FitScreen({ children }: { children: ReactNode }) {
       className="w-full lg:overflow-hidden"
       style={{ opacity: ready ? 1 : 0 }}
     >
-      {children}
+      <div ref={inner}>{children}</div>
     </div>
   );
 }

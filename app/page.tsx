@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { HeroBackground, MarketingHeader } from "@/components/frame";
 import { store, DEFAULT_PROFILE } from "@/lib/store";
-import { Checkbox, field, fieldInput, fieldLabel } from "@/components/form";
+import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -15,15 +15,26 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [keep, setKeep] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState({ email: false, password: false });
+
+  const emailError = !email.trim()
+    ? "Enter your work email."
+    : !EMAIL_RE.test(email.trim())
+      ? "Enter a valid email address, like name@hospital.com."
+      : null;
+  const passwordError = !password ? "Enter your password." : null;
+  const showEmail = touched.email ? emailError : null;
+  const showPassword = touched.password ? passwordError : null;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!EMAIL_RE.test(email)) return setError("Enter a valid work email.");
-    if (!password) return setError("Enter your password.");
-    setError(null);
+    setTouched({ email: true, password: true });
+    if (emailError || passwordError) {
+      document.getElementById(emailError ? "email" : "password")?.focus();
+      return;
+    }
     const saved = store.get().profile;
-    store.setProfile({ ...DEFAULT_PROFILE, ...saved, email });
+    store.setProfile({ ...DEFAULT_PROFILE, ...saved, email: email.trim() });
     router.push("/onboarding/focus");
   };
 
@@ -44,14 +55,37 @@ export default function LoginPage() {
           </p>
 
           <label htmlFor="email" className={fieldLabel}>Work Email</label>
-          <div className={field}>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@hospital.com" className={fieldInput} />
+          <div className={`${field} ${showEmail ? fieldError : ""}`}>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => email && setTouched((t) => ({ ...t, email: true }))}
+              placeholder="name@hospital.com"
+              aria-invalid={!!showEmail}
+              aria-describedby="email-error"
+              className={fieldInput}
+            />
           </div>
+          <FieldError id="email-error">{showEmail}</FieldError>
 
           <label htmlFor="password" className={`${fieldLabel} mt-[26px]`}>Password</label>
-          <div className={field}>
-            <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter you password" className={fieldInput} />
+          <div className={`${field} ${showPassword ? fieldError : ""}`}>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter you password"
+              aria-invalid={!!showPassword}
+              aria-describedby="password-error"
+              className={fieldInput}
+            />
           </div>
+          <FieldError id="password-error">{showPassword}</FieldError>
 
           <div className="flex items-center justify-between gap-3 mt-[21px] font-semibold text-[16px] sm:text-[17.426px] leading-[21.783px] tracking-[0.1743px] text-[#101727]">
             <span className="flex items-center gap-[13px]">
@@ -65,11 +99,9 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <p role="alert" className="min-h-[29px] m-0 pt-[8px] font-semibold text-[15px] leading-[20px] text-[#d14343]">{error}</p>
-
           <button
             type="submit"
-            className="w-full h-[56.636px] bg-[#101722] border-[1.089px] border-[#dce8f5] rounded-[10.892px] font-bold text-[19.605px] tracking-[0.196px] text-white hover:bg-[#1d242f]"
+            className="mt-[29px] w-full h-[56.636px] bg-[#101722] border-[1.089px] border-[#dce8f5] rounded-[10.892px] font-bold text-[19.605px] tracking-[0.196px] text-white hover:bg-[#1d242f]"
           >
             Log in
           </button>

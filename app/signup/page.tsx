@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { HeroBackground, Icon, MarketingHeader, asset } from "@/components/frame";
-import { Checkbox, field, fieldInput, fieldLabel } from "@/components/form";
+import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
 import { store } from "@/lib/store";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,22 +19,38 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("COO");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
+  const [reveal, setReveal] = useState(false);
   const [agree, setAgree] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const valid = name.trim() && hospital.trim() && EMAIL_RE.test(email) && PASSWORD_OK(password) && agree;
-  const pwBad = touched && !PASSWORD_OK(password);
+  const [blurred, setBlurred] = useState<Record<string, boolean>>({});
+
+  const errors = {
+    name: !name.trim() ? "Enter your full name." : null,
+    hospital: !hospital.trim() ? "Enter your hospital name." : null,
+    email: !email.trim() ? "Enter your work email." : !EMAIL_RE.test(email.trim()) ? "Enter a valid email address, like name@hospital.com." : null,
+    password: !password ? "Create a password." : !PASSWORD_OK(password) ? "Password doesn't meet the rules below." : null,
+    agree: !agree ? "Please accept the Terms and Privacy Policy to continue." : null,
+  };
+  const valid = Object.values(errors).every((e) => !e);
+  const show = (k: keyof typeof errors) => (touched || blurred[k] ? errors[k] : null);
+  const blur = (k: string) => setBlurred((b) => ({ ...b, [k]: true }));
+  const pwBad = !!show("password");
+  const pwRuleBad = pwBad && !!password;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (!valid) return;
-    store.setProfile({ name: name.trim(), role, hospital: hospital.trim(), email });
+    if (!valid) {
+      const first = (["name", "hospital", "email", "password", "agree"] as const).find((k) => errors[k]);
+      document.getElementById(first === "agree" ? "agree" : first!)?.focus();
+      return;
+    }
+    store.setProfile({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim() });
     router.push("/onboarding/focus");
   };
 
-  const bad = (ok: boolean) => (touched && !ok ? "!border-[#d14343]" : "");
+  const bad = (k: keyof typeof errors) => (show(k) ? fieldError : "");
 
   return (
     <div className="relative min-h-[var(--fit-h,100vh)] flex flex-col">
@@ -56,7 +72,7 @@ export default function SignupPage() {
           <p className="font-semibold text-[#101727] text-[16px] sm:text-[18px] tracking-[0.36px] leading-[28px] m-0 mt-[37px] max-w-[820px]">
             Connect revenue, operations and patient experience in one intelligent platform. Give every leadership decision a clearer picture.
           </p>
-          <ul className="list-none p-0 m-0 mt-[51px] flex flex-col gap-[21px]">
+          <ul className="list-none p-0 m-0 mt-[40px] lg:mt-[75px] flex flex-col gap-[21px]">
             <li className="flex items-center gap-[16px]">
               <span className="relative bg-[#e5f0ff] rounded-[8px] size-[32px] shrink-0"><Icon src="156cd.svg" size={[24, 24]} className="absolute left-[4px] top-[4px]" /></span>
               <span className="font-bold text-[#0b1220] text-[18px] sm:text-[20px] leading-[25px]">First insight in about 10 minutes</span>
@@ -84,21 +100,24 @@ export default function SignupPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-[16px] gap-y-[26px]">
             <div>
               <label htmlFor="name" className={fieldLabel}>Full name</label>
-              <div className={`${field} ${bad(!!name.trim())}`}>
-                <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={fieldInput} />
+              <div className={`${field} ${bad("name")}`}>
+                <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => blur("name")} placeholder="Full name" aria-invalid={!!show("name")} aria-describedby="name-error" className={fieldInput} />
               </div>
+              <FieldError id="name-error">{show("name")}</FieldError>
             </div>
             <div>
               <label htmlFor="hospital" className={fieldLabel}>Hospital</label>
-              <div className={`${field} ${bad(!!hospital.trim())}`}>
-                <input id="hospital" autoComplete="organization" value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="Hospital name" className={fieldInput} />
+              <div className={`${field} ${bad("hospital")}`}>
+                <input id="hospital" autoComplete="organization" value={hospital} onChange={(e) => setHospital(e.target.value)} onBlur={() => hospital && blur("hospital")} placeholder="Hospital name" aria-invalid={!!show("hospital")} aria-describedby="hospital-error" className={fieldInput} />
               </div>
+              <FieldError id="hospital-error">{show("hospital")}</FieldError>
             </div>
             <div>
               <label htmlFor="email" className={fieldLabel}>Work Email</label>
-              <div className={`${field} ${bad(EMAIL_RE.test(email))}`}>
-                <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@hospital.com" className={fieldInput} />
+              <div className={`${field} ${bad("email")}`}>
+                <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => email && blur("email")} placeholder="name@hospital.com" aria-invalid={!!show("email")} aria-describedby="email-error" className={fieldInput} />
               </div>
+              <FieldError id="email-error">{show("email")}</FieldError>
             </div>
             <div>
               <label htmlFor="role" className={fieldLabel}>Your role</label>
@@ -107,7 +126,7 @@ export default function SignupPage() {
                   id="role"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="figma-input appearance-none absolute inset-0 pl-[19.6px] pr-[44px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727] cursor-pointer"
+                  className="appearance-none absolute inset-0 w-full h-full bg-transparent border-0 outline-none rounded-[10.892px] pl-[19.6px] pr-[44px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727] cursor-pointer"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -119,32 +138,36 @@ export default function SignupPage() {
           </div>
 
           <label htmlFor="password" className={`${fieldLabel} mt-[26px]`}>Create a password</label>
-          <div className={`${field} gap-3 ${pwBad ? "!border-[#d14343]" : ""}`}>
+          <div className={`${field} gap-3 ${bad("password")}`}>
             <input
               id="password"
-              type={show ? "text" : "password"}
+              type={reveal ? "text" : "password"}
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => password && blur("password")}
               placeholder="Enter a password"
-              aria-describedby="pw-rule"
+              aria-invalid={pwBad}
+              aria-describedby="password-error pw-rule"
               className={fieldInput}
             />
-            <button type="button" onClick={() => setShow(!show)} className="text-[#2563eb] text-[18px] leading-[25px] tracking-[0.36px] font-semibold bg-transparent border-0 p-0">
-              {show ? "Hide" : "Show"}
+            <button type="button" onClick={() => setReveal(!reveal)} className="text-[#2563eb] text-[18px] leading-[25px] tracking-[0.36px] font-semibold bg-transparent border-0 p-0">
+              {reveal ? "Hide" : "Show"}
             </button>
           </div>
-          <p id="pw-rule" className={`font-semibold text-[16px] sm:text-[18px] leading-[25px] m-0 mt-[14px] ${pwBad ? "text-[#d14343]" : "text-[#52637d]"}`}>
+          <FieldError id="password-error">{password ? null : show("password")}</FieldError>
+          <p id="pw-rule" className={`font-semibold text-[16px] sm:text-[18px] leading-[25px] m-0 mt-[14px] ${pwRuleBad ? "text-[#d14343]" : "text-[#52637d]"}`}>
             Use at least 8 characters, including one number and one upper case letter.
           </p>
 
           <div className="flex items-center gap-[12px] mt-[15px] font-bold text-[15px] sm:text-[16px] leading-[20px] tracking-[0.16px] text-[#758197]">
-            <Checkbox checked={agree} onToggle={() => setAgree(!agree)} label="I agree to the Terms and Privacy Policy" size={20} radius={4} invalid={touched && !agree} />
+            <Checkbox id="agree" checked={agree} onToggle={() => setAgree(!agree)} label="I agree to the Terms and Privacy Policy" size={20} radius={4} invalid={!!show("agree")} />
             <span>
               <span className="cursor-pointer" onClick={() => setAgree(!agree)}>I agree to the </span>
               <a href="#" onClick={(e) => e.preventDefault()} className="font-extrabold text-[#101727] underline decoration-[7%]">Terms and Privacy Policy.</a>
             </span>
           </div>
+          <FieldError id="agree-error">{show("agree")}</FieldError>
 
           <button
             type="submit"

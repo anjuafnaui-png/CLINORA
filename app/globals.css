@@ -49,6 +49,10 @@ body {
   margin: 0;
   font-family: inherit;
 }
+.figma-input:focus-visible,
+select:focus-visible {
+  outline: none; /* the field's border turns blue instead */
+}
 .figma-input::placeholder {
   color: var(--muted);
   font-weight: 600;

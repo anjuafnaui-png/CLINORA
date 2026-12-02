@@ -50,7 +50,7 @@ function FocusCard({ o, selected, onToggle }: { o: Option; selected: boolean; on
 /* Figma frame 3:34 "step 1" */
 export default function FocusStep() {
   const router = useRouter();
-  const [selected, setSelected] = useState<Focus[]>(["operational", "financial"]);
+  const [selected, setSelected] = useState<Focus[]>([]);
 
   useEffect(() => {
     const saved = store.get().focus;
@@ -68,7 +68,7 @@ export default function FocusStep() {
   return (
     <OnboardingShell
       step={1}
-      progress={28}
+      progress={selected.length ? 28 : 0}
       progressLabel="Step 1 of 3 · about 2 min left"
       footer={
         <FooterRow
