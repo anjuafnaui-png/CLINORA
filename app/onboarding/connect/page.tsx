@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/frame";
 import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } from "@/components/sidebar";
 import { store, type Source } from "@/lib/store";
@@ -54,13 +54,9 @@ function SourceRow({ d, connected, busy, onConnect, onManage }: { d: Def; connec
 /* Figma frame 3:118 "step 2" */
 export default function ConnectStep() {
   const router = useRouter();
-  const [connected, setConnected] = useState<Source[]>(["appointments"]);
+  const [connected, setConnected] = useState<Source[]>([]);
   const [busy, setBusy] = useState<Source | null>(null);
 
-  useEffect(() => {
-    const saved = store.get().sources;
-    if (saved?.length) setConnected(saved);
-  }, []);
 
   const connect = (id: Source) => {
     setBusy(id);
@@ -83,12 +79,13 @@ export default function ConnectStep() {
   return (
     <OnboardingShell
       step={2}
-      progress={62}
+      started={connected.length > 0}
+      progress={connected.length ? 62 : 28}
       progressLabel="Step 2 of 3 · about 2 min left"
       footer={
         <FooterRow
           left={<TextButton onClick={() => router.push("/onboarding/focus")}>Back</TextButton>}
-          right={<PrimaryButton onClick={next} disabled={!n}>Continue with {n || 1} source{n > 1 ? "s" : ""}</PrimaryButton>}
+          right={<PrimaryButton onClick={next} disabled={!n}>{n ? `Continue with ${n} source${n > 1 ? "s" : ""}` : "Continue"}</PrimaryButton>}
         />
       }
     >
