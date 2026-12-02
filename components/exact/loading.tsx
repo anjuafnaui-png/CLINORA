@@ -67,9 +67,8 @@ export default function LoadingStep() {
   const current = TASKS.findIndex((t) => pct < t.done);
 
   return (
-    <Canvas name="loading screen">
+    <Canvas name="loading screen" sidebar={<Sidebar step={2} />}>
       <div className="bg-[#edf2fc] relative size-full">
-        <Sidebar step={2} />
 
         <p className="absolute font-medium leading-[26px] left-[346px] text-[#52637d] text-[18px] top-[118px] w-[850px] m-0">One moment</p>
         <h1 className="absolute font-bold leading-[54px] left-[346px] text-[#101727] text-[44px] top-[147px] w-[1050px] m-0">

@@ -110,9 +110,8 @@ export default function ConnectStep() {
   };
 
   return (
-    <Canvas name="step 2">
+    <Canvas name="step 2" sidebar={<Sidebar step={2} started={connected.length > 0} />}>
       <div className="bg-[#edf2fc] relative size-full">
-        <Sidebar step={2} started={connected.length > 0} />
 
         <p className="absolute font-medium leading-[26px] left-[346px] text-[#52637d] text-[18px] top-[118px] w-[850px] m-0">Step 2 of 3</p>
         <h1 className="absolute font-bold leading-[54px] left-[346px] text-[#101727] text-[44px] top-[147px] w-[1050px] m-0">

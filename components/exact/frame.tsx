@@ -17,40 +17,65 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * - "app": sidebar stays flush left (white rail continues), rest is the page background
  * - "marketing": frame is centred over a full-bleed photo with a full-width header strip
  */
-export function Canvas({ children, name, variant = "app" }: { children: ReactNode; name: string; variant?: "app" | "marketing" }) {
-  const [scale, setScale] = useState<number | null>(null);
+export function Canvas({
+  children,
+  name,
+  variant = "app",
+  sidebar,
+}: {
+  children: ReactNode;
+  name: string;
+  variant?: "app" | "marketing";
+  /** App screens: the 290px rail, kept flush left while the content is centred beside it. */
+  sidebar?: ReactNode;
+}) {
+  const [box, setBox] = useState<{ s: number; vw: number } | null>(null);
 
   useIsoLayoutEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
+    const fit = () =>
+      setBox({ s: Math.min(window.innerWidth / W, window.innerHeight / H), vw: window.innerWidth });
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
 
-  const s = scale ?? 1;
-  const marketing = variant === "marketing";
+  const s = box?.s ?? 1;
+  const vw = box?.vw ?? W;
+  const hidden = { opacity: box === null ? 0 : 1 };
+
+  if (variant === "marketing") {
+    return (
+      <main className="fixed inset-0 flex items-center justify-center overflow-hidden bg-[#edf2fc]" style={hidden}>
+        <img alt="" src={asset("3551d.png")} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
+        <div className="absolute left-0 right-0 top-0 bg-white border-b border-[#dce8f5]" style={{ height: 96 * s }} />
+        <div style={{ width: W * s, height: H * s }} className="relative shrink-0">
+          <div data-frame={name} className="absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: W, height: H, transform: `scale(${s})` }}>
+            {children}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // App screens: rail (design x 0–290) flush left; content (design x 290–1440) centred in the rest.
+  const RAIL = 290;
+  const free = vw - RAIL * s - (W - RAIL) * s;
+  const shift = Math.max(0, free / 2); // extra space split evenly left/right of the content
   return (
-    <main
-      className={`fixed inset-0 flex overflow-hidden bg-[#edf2fc] ${marketing ? "items-center justify-center" : "items-start justify-start"}`}
-      style={{ opacity: scale === null ? 0 : 1 }}
-    >
-      {marketing ? (
-        <>
-          <img alt="" src={asset("3551d.png")} className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
-          <div className="absolute left-0 right-0 top-0 bg-white border-b border-[#dce8f5]" style={{ height: 96 * s }} />
-        </>
-      ) : (
-        <div className="absolute left-0 top-0 bottom-0 bg-white border-r border-[#e3e9f3]" style={{ width: 290 * s }} />
-      )}
-      <div style={{ width: W * s, height: H * s }} className="relative shrink-0">
-        <div
-          data-frame={name}
-          className="absolute left-0 top-0 origin-top-left overflow-hidden"
-          style={{ width: W, height: H, transform: `scale(${s})` }}
-        >
+    <main className="fixed inset-0 overflow-hidden bg-[#edf2fc]" style={hidden}>
+      <div className="absolute left-0 top-0 bottom-0 bg-white border-r border-[#e3e9f3]" style={{ width: RAIL * s }} />
+      <div className="absolute top-0" style={{ left: shift, width: W * s, height: H * s }}>
+        <div data-frame={name} className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${s})` }}>
           {children}
         </div>
       </div>
+      {sidebar && (
+        <div className="absolute left-0 top-0 overflow-hidden" style={{ width: RAIL * s, height: H * s }}>
+          <div className="absolute left-0 top-0 origin-top-left" style={{ width: RAIL, height: H, transform: `scale(${s})` }}>
+            {sidebar}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -130,11 +155,11 @@ export function MarketingHeader({ onDemo }: { onDemo?: () => void }) {
 }
 
 /** "Hi Serine, need a hand setting up?" card at the bottom of the sidebar. */
-export function HelpCard({ left = 21, firstName }: { left?: number; firstName: string }) {
+export function HelpCard({ left = 21, top = 776, firstName }: { left?: number; top?: number; firstName: string }) {
   return (
     <div
-      className="absolute bg-[#f2f5fc] border border-[#e3e9f3] border-solid h-[205px] overflow-clip rounded-[22px] top-[776px] w-[246px]"
-      style={{ left }}
+      className="absolute bg-[#f2f5fc] border border-[#e3e9f3] border-solid h-[205px] overflow-clip rounded-[22px] w-[246px]"
+      style={{ left, top }}
     >
       <Img src="47731.svg" className="h-[80.061px] left-[-16px] top-[36.47px] w-[14.5px]" inset="-0.4% -2.65% -0.4% -3.45%" />
       <Img src="04c7a.svg" className="h-[125px] left-[-1.5px] top-[14px] w-[110.5px]" inset="-0.4% -0.45% -0.4% -0.35%" />

@@ -106,9 +106,8 @@ export default function FocusStep() {
   };
 
   return (
-    <Canvas name="step 1">
+    <Canvas name="step 1" sidebar={<Sidebar step={1} started={selected.length > 0} />}>
       <div className="bg-[#edf2fc] relative size-full">
-        <Sidebar step={1} started={selected.length > 0} />
         <StepProgress left={343} fill={selected.length ? 209 : 0} label="Step 1 of 3 · about 2 min left" />
 
         <p className="absolute font-medium leading-[26px] left-[330px] text-[#52637d] text-[18px] top-[132px] w-[850px] m-0">

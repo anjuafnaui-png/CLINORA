@@ -78,9 +78,8 @@ export default function InsightStep() {
   };
 
   return (
-    <Canvas name="first insight">
+    <Canvas name="first insight" sidebar={<Sidebar step={3} />}>
       <div className="bg-[#edf2fc] relative size-full">
-        <Sidebar step={3} />
 
         <p className="absolute font-medium leading-[26px] left-[338px] text-[#52637d] text-[18px] top-[105px] w-[850px] m-0">Step 3 of 3</p>
         <h1 className="absolute font-bold leading-[54px] left-[331px] text-[#101727] text-[44px] top-[134px] w-[1050px] m-0">
