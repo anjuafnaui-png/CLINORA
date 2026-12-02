@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Check, HelpCard, Img, StepProgress, UserMenu, VLine, asset, useProfile } from "./frame";
+import { useEffect, useState, type ReactNode } from "react";
+import { Check, HelpCard, Img, StepProgress, UserMenu, asset, useProfile } from "./frame";
 
 const Saved = ({ circle, check, text }: { circle: [number, number]; check: [number, number]; text: [number, number] }) => (
   <>
@@ -38,78 +38,93 @@ const ActiveBox = ({ top }: { top: number }) => (
   <div className="absolute bg-[#101727] h-[62px] left-[22px] rounded-[16px] w-[246px]" style={{ top }} />
 );
 
-/** Step list for the desktop rail; coordinates follow the Figma frames. */
-function Steps({ step }: { step: 1 | 2 | 3 }) {
-  if (step === 1) {
+/**
+ * Connecting line between two steps: the dashed track from Figma, with a green
+ * line that draws itself downwards when the step before it is reached.
+ */
+function Connector({ top, h, filled, delay = 0 }: { top: number; h: number; filled: boolean; delay?: number }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    // Start from empty on mount so the line visibly animates in.
+    const t = window.setTimeout(() => setOn(filled), 60);
+    return () => window.clearTimeout(t);
+  }, [filled]);
+  return (
+    <div className="absolute w-[2px]" style={{ left: 52, top, height: h }} aria-hidden>
+      <div className="absolute inset-y-0 left-[0.5px] w-0 border-l border-dashed border-[#9ea5ac]" />
+      <div
+        className="absolute inset-y-0 left-0 w-[1.5px] rounded-full bg-[#10c58a] origin-top transition-transform ease-out"
+        style={{ transform: `scaleY(${on ? 1 : 0})`, transitionDuration: "700ms", transitionDelay: `${on ? delay : 0}ms` }}
+      />
+    </div>
+  );
+}
+
+/** Done / active / to-do marker in the 28px step circle (Figma assets). */
+function Marker({ n, top, state }: { n: number; top: number; state: "active" | "done" | "todo" }) {
+  if (state === "done") {
     return (
       <>
-        <VLine src="74c64.svg" left={52} top={249} h={37} />
-        <div className="absolute bg-[#101727] h-[62px] left-[22px] rounded-[16px] top-[132px] w-[246px]">
-          <Img src="a9c20.svg" className="left-[17px] size-[28px] top-[17px]" />
-          <p className="-translate-x-1/2 absolute font-medium leading-[25px] left-[31.5px] text-[16px] text-center text-white top-[18px] whitespace-nowrap m-0">1</p>
-          <p className="absolute font-bold leading-[26px] left-[58px] text-[18px] text-white top-[18px] w-[174px] m-0">Your focus</p>
-          <VLine src="d0db2.svg" left={29} top={65} h={20} />
-        </div>
-        <Img src="891eb.svg" className="left-[39px] size-[28px] top-[219px]" />
-        <Num n={2} top={220} />
-        <Label text="Connect data" top={220} state="todo" />
-        <Img src="891eb.svg" className="left-[39px] size-[28px] top-[289px]" />
-        <Num n={3} top={290} />
-        <Label text="First insight" top={290} state="todo" />
-        <Saved circle={[39, 359]} check={[48, 369]} text={[81, 360]} />
-      </>
-    );
-  }
-  if (step === 2) {
-    return (
-      <>
-        <VLine src="59267.svg" left={50} top={179} h={21} />
-        <VLine src="823e9.svg" left={52} top={267} h={20} />
-        <Saved circle={[32, 352]} check={[41, 361]} text={[75, 342]} />
-        <Img src="9d957.svg" className="left-[39px] size-[28px] top-[149px]" />
-        <Check left={48} top={158} />
-        <Label text="Your focus" top={150} state="done" />
-        <ActiveBox top={202} />
-        <Img src="b5fbd.svg" className="left-[39px] size-[28px] top-[219px]" />
-        <Num n={2} top={220} active />
-        <Label text="Connect data" top={220} state="active" />
-        <Img src="891eb.svg" className="left-[39px] size-[28px] top-[289px]" />
-        <Num n={3} top={290} />
-        <Label text="First insight" top={290} state="todo" />
+        <Img src="9d957.svg" className="left-[39px] size-[28px] animate-[pop_400ms_ease-out]" style={{ top }} />
+        <Check left={48} top={top + 9} />
       </>
     );
   }
   return (
     <>
-      <VLine src="13c6b.svg" left={51} top={177} h={40} />
-      <VLine src="2dd25.svg" left={51} top={248} h={22} />
-      <Saved circle={[39, 370]} check={[48, 380]} text={[82, 360]} />
-      <Img src="9d957.svg" className="left-[39px] size-[28px] top-[149px]" />
-      <Check left={48} top={158} />
-      <Label text="Your focus" top={150} state="done" />
-      <ActiveBox top={272} />
-      <Img src="9d957.svg" className="left-[39px] size-[28px] top-[219px]" />
-      <Check left={48} top={228} />
-      <Label text="Connect data" top={220} state="done" />
-      <Img src="b5fbd.svg" className="left-[39px] size-[28px] top-[289px]" />
-      <Num n={3} top={290} active />
-      <Label text="First insight" top={290} state="active" />
+      <Img src={state === "active" ? "b5fbd.svg" : "891eb.svg"} className="left-[39px] size-[28px]" style={{ top }} />
+      <Num n={n} top={top + 1} active={state === "active"} />
+    </>
+  );
+}
+
+/** Step list for the desktop rail; positions follow the Figma frames. */
+function Steps({ step, started }: { step: 1 | 2 | 3; started: boolean }) {
+  const rows = [
+    { n: 1, text: "Your focus", top: 149 },
+    { n: 2, text: "Connect data", top: 219 },
+    { n: 3, text: "First insight", top: 289 },
+  ];
+  const stateOf = (n: number) => (n < step ? "done" : n === step ? (started ? "active" : "todo") : "todo") as "active" | "done" | "todo";
+  const activeRow = rows[step - 1];
+  return (
+    <>
+      {/* Line 1→2 fills once step 1 has a choice (or is done); line 2→3 once step 2 is done. */}
+      <Connector top={179} h={38} filled={step > 1 || started} />
+      <Connector top={249} h={38} filled={step > 2} delay={step === 3 ? 500 : 0} />
+
+      {/* Highlight for the current step: fades in, and only after a choice on step 1 */}
+      <div
+        className="absolute bg-[#101727] h-[62px] left-[22px] rounded-[16px] w-[246px] transition-opacity duration-300"
+        style={{ top: activeRow.top - 17, opacity: stateOf(step) === "active" ? 1 : 0 }}
+      />
+
+      {rows.map((r) => (
+        <div key={r.n}>
+          <Marker n={r.n} top={r.top} state={stateOf(r.n)} />
+          <Label text={r.text} top={r.top + 1} state={stateOf(r.n)} />
+        </div>
+      ))}
+
+      {step === 1 && <Saved circle={[39, 359]} check={[48, 369]} text={[81, 360]} />}
+      {step === 2 && <Saved circle={[32, 352]} check={[41, 361]} text={[75, 342]} />}
+      {step === 3 && <Saved circle={[39, 370]} check={[48, 380]} text={[82, 360]} />}
     </>
   );
 }
 
 /** Compact step indicator for small screens. */
-function MobileSteps({ step }: { step: 1 | 2 | 3 }) {
+function MobileSteps({ step, started }: { step: 1 | 2 | 3; started: boolean }) {
   const names = ["Your focus", "Connect data", "First insight"];
   return (
     <ol className="flex items-center gap-[8px] m-0 p-0 list-none overflow-x-auto">
       {names.map((n, i) => {
         const s = i + 1;
-        const state = s < step ? "done" : s === step ? "active" : "todo";
+        const state = s < step ? "done" : s === step && started ? "active" : "todo";
         return (
           <li
             key={n}
-            className={`flex items-center gap-[8px] rounded-[14px] px-[10px] py-[6px] whitespace-nowrap text-[14px] leading-[20px] ${
+            className={`flex items-center gap-[8px] rounded-[14px] px-[10px] py-[6px] whitespace-nowrap text-[14px] leading-[20px] transition-colors duration-300 ${
               state === "active" ? "bg-[#101727] text-white font-bold" : state === "done" ? "text-[#101727] font-medium" : "text-[#52637d] font-medium"
             }`}
           >
@@ -141,12 +156,15 @@ function MobileSteps({ step }: { step: 1 | 2 | 3 }) {
  */
 export function OnboardingShell({
   step,
+  started = true,
   progress,
   progressLabel,
   children,
   footer,
 }: {
   step: 1 | 2 | 3;
+  /** Step 1 only: false until the user has chosen something. */
+  started?: boolean;
   progress: number;
   progressLabel: string;
   children: ReactNode;
@@ -157,7 +175,7 @@ export function OnboardingShell({
     <div className="min-h-[var(--fit-h,100vh)] bg-[#edf2fc] lg:flex">
       <aside className="hidden lg:block sticky top-0 h-[var(--fit-h,100vh)] min-h-[640px] w-[290px] shrink-0 bg-white/97 border-r border-[#e3e9f3] overflow-hidden">
         <p className="absolute font-extrabold leading-[42px] left-[32px] text-[#101727] text-[34px] top-[40px] w-[225px] m-0">CLINORA</p>
-        <Steps step={step} />
+        <Steps step={step} started={started} />
         <HelpCard firstName={firstName} className="left-[21px] bottom-[43px] [@media(max-height:760px)]:hidden" />
       </aside>
 
@@ -167,7 +185,7 @@ export function OnboardingShell({
             <p className="font-extrabold text-[#101727] text-[24px] leading-[32px] m-0">CLINORA</p>
             <UserMenu />
           </div>
-          <MobileSteps step={step} />
+          <MobileSteps step={step} started={started} />
         </div>
 
         <div className="w-full flex-1 flex flex-col px-4 sm:px-6 lg:pl-[56px] lg:pr-[40px] pb-6 lg:pb-[42px]">

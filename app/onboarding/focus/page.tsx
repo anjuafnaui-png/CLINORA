@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CheckCircle, Icon } from "@/components/frame";
 import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } from "@/components/sidebar";
 import { store, type Focus } from "@/lib/store";
@@ -52,10 +52,6 @@ export default function FocusStep() {
   const router = useRouter();
   const [selected, setSelected] = useState<Focus[]>([]);
 
-  useEffect(() => {
-    const saved = store.get().focus;
-    if (saved?.length) setSelected(saved);
-  }, []);
 
   const toggle = (id: Focus) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -68,6 +64,7 @@ export default function FocusStep() {
   return (
     <OnboardingShell
       step={1}
+      started={selected.length > 0}
       progress={selected.length ? 28 : 0}
       progressLabel="Step 1 of 3 · about 2 min left"
       footer={
