@@ -1,45 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { DEFAULT_PROFILE, store, type Profile } from "@/lib/store";
 
-export const W = 1440;
-export const H = 1024;
 export const asset = (name: string) => `/figma/${name}`;
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/**
- * Renders a 1440×1024 Figma frame at its exact design size and scales it
- * to fit the browser window, so every position stays as designed.
- */
-export function Canvas({ children, name }: { children: ReactNode; name: string }) {
-  const [scale, setScale] = useState<number | null>(null);
-
-  useIsoLayoutEffect(() => {
-    const fit = () => setScale(Math.min(window.innerWidth / W, window.innerHeight / H));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
-
-  const s = scale ?? 1;
-  return (
-    <main className="fixed inset-0 flex items-center justify-center overflow-hidden bg-[#edf2fc]">
-      <div style={{ width: W * s, height: H * s, opacity: scale === null ? 0 : 1 }} className="relative">
-        <div
-          data-frame={name}
-          className="absolute left-0 top-0 origin-top-left overflow-hidden"
-          style={{ width: W, height: H, transform: `scale(${s})` }}
-        >
-          {children}
-        </div>
-      </div>
-    </main>
-  );
-}
-
-/** An image placed exactly like the Figma export (absolute box + optional bleed inset). */
+/** An image placed like the Figma export (box + optional bleed inset). */
 export function Img({
   src,
   className = "",
@@ -64,6 +30,21 @@ export function Img({
     <div className={`absolute ${className}`} style={style}>
       <img alt="" className="absolute block inset-0 max-w-none size-full" src={asset(src)} />
     </div>
+  );
+}
+
+/** Inline (flow) icon box of a fixed size. */
+export function Icon({ src, size, className = "", inset }: { src: string; size: [number, number]; className?: string; inset?: string }) {
+  return (
+    <span className={`${className.includes("absolute") ? "" : "relative "}inline-block shrink-0 ${className}`} style={{ width: size[0], height: size[1] }}>
+      {inset ? (
+        <span className="absolute" style={{ inset }}>
+          <img alt="" className="block max-w-none size-full" src={asset(src)} />
+        </span>
+      ) : (
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={asset(src)} />
+      )}
+    </span>
   );
 }
 
@@ -92,33 +73,31 @@ export function useProfile(): Profile {
 }
 
 /** Top bar used on login and sign-up (Figma nodes 3:29 / 3:383). */
-export function MarketingHeader({ onDemo }: { onDemo?: () => void }) {
+export function MarketingHeader() {
   return (
-    <div className="absolute bg-white border-[#dce8f5] border-b border-solid h-[96px] left-[-1px] overflow-clip top-0 w-[1440px]">
-      <button
-        type="button"
-        onClick={onDemo}
-        className="absolute bg-[#101722] h-[48px] left-[1204px] overflow-clip rounded-[12px] top-[23px] w-[164px] border-0 p-0 hover:opacity-90"
+    <header className="relative z-10 bg-white border-b border-[#dce8f5] h-[72px] md:h-[96px] flex items-center justify-between px-4 sm:px-[59px] md:pr-[71px]">
+      <p className="font-extrabold leading-[1.25] text-[#101727] text-[22px] md:text-[26px] m-0">CLINORA</p>
+      <a
+        href="mailto:demo@clinora.app?subject=Book%20a%20demo"
+        className="bg-[#101722] h-[40px] md:h-[48px] w-[132px] md:w-[164px] rounded-[12px] flex items-center justify-center font-bold text-[#f3f3f1] text-[15px] md:text-[16px] tracking-[0.16px] no-underline hover:opacity-90"
       >
-        <span className="-translate-x-1/2 absolute font-bold leading-[20px] left-1/2 text-[#f3f3f1] text-[16px] text-center top-[calc(50%-10px)] tracking-[0.16px] w-[164px]">
-          Book a demo
-        </span>
-      </button>
-      <div className="absolute h-[36px] left-[44px] overflow-clip top-[28px] w-[200px]">
-        <p className="absolute font-extrabold leading-[1.25] left-[16px] text-[#101727] text-[26px] top-0 whitespace-nowrap m-0">
-          CLINORA
-        </p>
-      </div>
-    </div>
+        Book a demo
+      </a>
+    </header>
   );
 }
 
+/** Background photo used on login and sign-up. */
+export function HeroBackground() {
+  return <img alt="" src={asset("3551d.png")} className="fixed inset-0 w-full h-full object-cover pointer-events-none" />;
+}
+
 /** "Hi Serine, need a hand setting up?" card at the bottom of the sidebar. */
-export function HelpCard({ left = 21, firstName }: { left?: number; firstName: string }) {
+export function HelpCard({ firstName, className = "", style }: { firstName: string; className?: string; style?: CSSProperties }) {
   return (
     <div
-      className="absolute bg-[#f2f5fc] border border-[#e3e9f3] border-solid h-[205px] overflow-clip rounded-[22px] top-[776px] w-[246px]"
-      style={{ left }}
+      className={`absolute bg-[#f2f5fc] border border-[#e3e9f3] border-solid h-[205px] overflow-clip rounded-[22px] w-[246px] ${className}`}
+      style={style}
     >
       <Img src="47731.svg" className="h-[80.061px] left-[-16px] top-[36.47px] w-[14.5px]" inset="-0.4% -2.65% -0.4% -3.45%" />
       <Img src="04c7a.svg" className="h-[125px] left-[-1.5px] top-[14px] w-[110.5px]" inset="-0.4% -0.45% -0.4% -0.35%" />
@@ -142,7 +121,6 @@ export function HelpCard({ left = 21, firstName }: { left?: number; firstName: s
       </a>
       <Img
         src="3f17f.svg"
-        className=""
         style={{ inset: "calc(31.71% - 0.37px) calc(76.63% + 0.53px) calc(58.05% + 0.16px) calc(15.45% - 0.69px)" }}
       />
       <Img src="04bec.svg" className="left-[62px] size-[12px] top-[86px]" />
@@ -151,40 +129,48 @@ export function HelpCard({ left = 21, firstName }: { left?: number; firstName: s
 }
 
 /** Name, role, caret and portrait in the top-right of onboarding steps. */
-export function UserMenu({ portraitLeft, nameLeft = 1254 }: { portraitLeft: number; nameLeft?: number }) {
+export function UserMenu() {
   const p = useProfile();
   return (
-    <>
-      <p className="absolute font-bold leading-[25px] text-[#101727] text-[18px] top-[30px] w-[142px] m-0 whitespace-nowrap overflow-hidden text-ellipsis" style={{ left: nameLeft }}>
-        {p.name}
-      </p>
-      <p className="absolute font-medium leading-[23px] text-[#52637d] text-[17px] top-[55px] w-[130px] m-0" style={{ left: nameLeft }}>
-        {p.role}
-      </p>
-      <Img src="84d4b.svg" className="h-[6px] left-[calc(100%-48px)] top-[52px] w-[12px]" inset="-14.17% -7.08%" />
-      <Img src="ffb49.png" className="size-[40px] top-[32px] rounded-full overflow-hidden" style={{ left: portraitLeft }} />
-    </>
+    <div className="flex items-center gap-[8px] md:gap-[8px] shrink-0">
+      <span className="relative size-[36px] md:size-[40px] rounded-full overflow-hidden shrink-0">
+        <img alt="" src={asset("ffb49.png")} className="absolute inset-0 size-full" />
+      </span>
+      <span className="hidden sm:flex flex-col max-w-[142px]">
+        <span className="font-bold leading-[25px] text-[#101727] text-[18px] whitespace-nowrap overflow-hidden text-ellipsis">{p.name}</span>
+        <span className="font-medium leading-[23px] text-[#52637d] text-[17px]">{p.role}</span>
+      </span>
+      <Icon src="84d4b.svg" size={[12, 6]} inset="-14.17% -7.08%" className="ml-[4px] mt-[4px]" />
+    </div>
   );
 }
 
 /** Progress label + bar at the top of each onboarding step. */
-export function StepProgress({ left, fill, label }: { left: number; fill: number; label: string }) {
+export function StepProgress({ pct, label }: { pct: number; label: string }) {
   return (
-    <>
-      <div className="absolute h-[9px] top-[67px] w-[743px]" style={{ left }}>
-        <div className="absolute bg-[#e5ebf4] h-[9px] left-0 rounded-[5px] top-0 w-[749px]" />
-        <div
-          className="absolute bg-[#10c58a] h-[9px] left-0 rounded-[5px] top-0 transition-[width] duration-700"
-          style={{ width: fill }}
-        />
+    <div className="flex-1 min-w-0 max-w-[743px]">
+      <p className="font-semibold leading-[24px] text-[#52637d] text-[15px] md:text-[17px] m-0 mb-[12px]">{label}</p>
+      <div className="relative h-[9px] w-full rounded-[5px] bg-[#e5ebf4] overflow-hidden">
+        <div className="absolute inset-y-0 left-0 bg-[#10c58a] rounded-[5px] transition-[width] duration-700" style={{ width: `${pct}%` }} />
       </div>
-      <p className="absolute font-semibold leading-[24px] text-[#52637d] text-[17px] top-[31px] w-[235px] m-0" style={{ left }}>
-        {label}
-      </p>
-    </>
+    </div>
   );
 }
 
 export const Check = ({ left, top }: { left: number; top: number }) => (
   <Img src="fba7f.svg" className="h-[9px] w-[11px]" style={{ left, top }} inset="-10% -8.18%" />
 );
+
+/** Green circle with a check mark (30px or 28px), used in flow layouts. */
+export function CheckCircle({ size = 30, src = "68f4e.svg" }: { size?: number; src?: string }) {
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      <img alt="" src={asset(src)} className="absolute inset-0 size-full" />
+      <span className="absolute h-[9px] w-[11px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <span className="absolute" style={{ inset: "-10% -8.18%" }}>
+          <img alt="" src={asset("fba7f.svg")} className="block size-full" />
+        </span>
+      </span>
+    </span>
+  );
+}

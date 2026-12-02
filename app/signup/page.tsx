@@ -3,18 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Canvas, Img, MarketingHeader } from "@/components/frame";
+import { HeroBackground, Icon, MarketingHeader, asset } from "@/components/frame";
+import { Checkbox, field, fieldInput, fieldLabel } from "@/components/form";
 import { store } from "@/lib/store";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_OK = (p: string) => p.length >= 8 && /\d/.test(p) && /[A-Z]/.test(p);
 const ROLES = ["CEO", "COO", "Hospital Administrator", "Operations Head"];
-
-const fieldBox =
-  "absolute bg-white border-[#dce8f5] border-[1.089px] border-solid h-[57px] overflow-clip rounded-[10.892px] w-[230px] focus-within:border-[#2563eb]";
-const inputText =
-  "figma-input absolute left-[calc(50%-95.83px)] right-[16px] top-[calc(50%-10.92px)] h-[21.783px] leading-[21.783px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727]";
-const labelText = "absolute font-semibold leading-[21.783px] text-[#101727] text-[19.605px] tracking-[0.196px] whitespace-nowrap";
 
 /* Figma frame 3:352 "signup" */
 export default function SignupPage() {
@@ -29,6 +24,7 @@ export default function SignupPage() {
   const [touched, setTouched] = useState(false);
 
   const valid = name.trim() && hospital.trim() && EMAIL_RE.test(email) && PASSWORD_OK(password) && agree;
+  const pwBad = touched && !PASSWORD_OK(password);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -38,59 +34,92 @@ export default function SignupPage() {
     router.push("/onboarding/focus");
   };
 
-  const pwBad = touched && !PASSWORD_OK(password);
+  const bad = (ok: boolean) => (touched && !ok ? "!border-[#d14343]" : "");
 
   return (
-    <Canvas name="signup">
-      <div className="bg-[#edf2fc] relative size-full">
-        <Img src="3551d.png" className="-translate-y-1/2 h-[1036px] right-[-8px] top-[calc(50%-6px)] w-[1456px] [&_img]:object-cover" />
+    <div className="relative min-h-screen flex flex-col">
+      <HeroBackground />
+      <MarketingHeader />
 
+      <main className="relative flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-[79px] lg:pr-[72px] py-10 lg:py-[63px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+        {/* Hero */}
+        <section className="lg:max-w-[640px] lg:-mt-[60px]">
+          <div className="inline-flex items-center gap-[10px] bg-[#101727] h-[38px] rounded-[17px] pl-[13px] pr-[24px]">
+            <img alt="" src={asset("c115b.svg")} className="size-[12px]" />
+            <span className="font-semibold text-[14px] sm:text-[16px] text-white tracking-[0.32px] leading-[12px] whitespace-nowrap">BUILT FOR HOSPITAL LEADERS</span>
+          </div>
+          <h2 className="font-medium text-[#101727] text-[44px] sm:text-[60px] xl:text-[78px] tracking-[-0.035em] leading-[1.05] m-0 mt-[21px]">
+            Your entire hospital.
+            <br />
+            One clear view.
+          </h2>
+          <p className="font-semibold text-[#101727] text-[16px] sm:text-[18px] tracking-[0.36px] leading-[28px] m-0 mt-[37px] max-w-[820px]">
+            Connect revenue, operations and patient experience in one intelligent platform. Give every leadership decision a clearer picture.
+          </p>
+          <ul className="list-none p-0 m-0 mt-[51px] flex flex-col gap-[21px]">
+            <li className="flex items-center gap-[16px]">
+              <span className="relative bg-[#e5f0ff] rounded-[8px] size-[32px] shrink-0"><Icon src="156cd.svg" size={[24, 24]} className="absolute left-[4px] top-[4px]" /></span>
+              <span className="font-bold text-[#0b1220] text-[18px] sm:text-[20px] leading-[25px]">First insight in about 10 minutes</span>
+            </li>
+            <li className="flex items-center gap-[16px]">
+              <Icon src="7bf3c.svg" size={[32, 32]} />
+              <span className="font-bold text-[#0b1220] text-[18px] sm:text-[20px] leading-[25px]">Read-only access to your data</span>
+            </li>
+            <li className="flex items-center gap-[16px]">
+              <span className="relative bg-[#fff6db] rounded-[8px] size-[32px] shrink-0"><Icon src="414f2.svg" size={[24, 24]} className="absolute left-[4px] top-[4px]" /></span>
+              <span className="font-bold text-[#0b1220] text-[18px] sm:text-[20px] leading-[25px]">Free to get started</span>
+            </li>
+          </ul>
+        </section>
+
+        {/* Form card */}
         <form
           onSubmit={submit}
           noValidate
-          className="-translate-x-1/2 -translate-y-1/2 absolute bg-white border-[#eaf1f9] border-[1.089px] border-solid h-[734px] left-[calc(79.17%-54px)] overflow-clip rounded-[30px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] top-[calc(50%+14px)] w-[562px]"
+          className="w-full max-w-[562px] shrink-0 mx-auto lg:mx-0 bg-white border-[1.089px] border-[#eaf1f9] rounded-[30px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] px-6 sm:px-[42.48px] pt-[42px] pb-[38px]"
         >
-          <h1 className="absolute font-bold leading-[1.05] left-[42.48px] text-[#101727] text-[43.566px] top-[42.48px] whitespace-nowrap m-0">
-            Create Your Account
-          </h1>
-          <p className="absolute font-semibold leading-[21.783px] left-[42.91px] text-[#758197] text-[17.426px] top-[100.48px] tracking-[0.1743px] whitespace-nowrap m-0">
-            Start in under 2 minutes.
-          </p>
+          <h1 className="font-bold leading-[1.05] text-[#101727] text-[32px] sm:text-[43.566px] m-0">Create Your Account</h1>
+          <p className="font-semibold leading-[21.783px] text-[#758197] text-[16px] sm:text-[17.426px] tracking-[0.1743px] m-0 mt-[12px] mb-[26px]">Start in under 2 minutes.</p>
 
-          <label htmlFor="name" className={`${labelText} left-[43.91px] top-[148.48px]`}>Full name</label>
-          <label htmlFor="email" className={`${labelText} left-[42.48px] top-[264.91px]`}>Work Email</label>
-          <label htmlFor="hospital" className={`${labelText} left-[calc(40%+62.98px)] top-[148.91px]`}>Hospital</label>
-          <label htmlFor="role" className={`${labelText} left-[calc(40%+62.98px)] top-[264.91px]`}>Your role</label>
-          <label htmlFor="password" className={`${labelText} left-[43.57px] top-[381.91px]`}>Create a password</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-[16px] gap-y-[26px]">
+            <div>
+              <label htmlFor="name" className={fieldLabel}>Full name</label>
+              <div className={`${field} ${bad(!!name.trim())}`}>
+                <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={fieldInput} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="hospital" className={fieldLabel}>Hospital</label>
+              <div className={`${field} ${bad(!!hospital.trim())}`}>
+                <input id="hospital" autoComplete="organization" value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="Hospital name" className={fieldInput} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="email" className={fieldLabel}>Work Email</label>
+              <div className={`${field} ${bad(EMAIL_RE.test(email))}`}>
+                <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@hospital.com" className={fieldInput} />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="role" className={fieldLabel}>Your role</label>
+              <div className={`${field} relative`}>
+                <select
+                  id="role"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="figma-input appearance-none absolute inset-0 pl-[19.6px] pr-[44px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727] cursor-pointer"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+                <Icon src="1fc2e.svg" size={[24, 24]} className="absolute right-[12px] top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          </div>
 
-          <div className={`${fieldBox} left-[42.91px] top-[182.48px]`}>
-            <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={inputText} />
-          </div>
-          <div className={`${fieldBox} left-[42.91px] top-[298.91px]`}>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@hospital.com" className={inputText} />
-          </div>
-          <div className={`${fieldBox} left-[calc(40%+63.42px)] top-[182.91px]`}>
-            <input id="hospital" autoComplete="organization" value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="Hospital name" className={inputText} />
-          </div>
-          <div className={`${fieldBox} left-[calc(40%+63.42px)] top-[298.91px]`}>
-            <select
-              id="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="figma-input appearance-none absolute inset-0 pl-[calc(50%-95.83px)] pr-[44px] text-[17.426px] leading-[21.783px] tracking-[0.1743px] font-bold text-[#101727] cursor-pointer"
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>{r}</option>
-              ))}
-            </select>
-            <Img src="1fc2e.svg" className="left-[193.48px] size-[24px] top-[16.21px] pointer-events-none" />
-          </div>
-
-          <div
-            className={`absolute bg-white border-[1.089px] border-solid font-semibold h-[56.636px] left-[42.48px] overflow-clip right-[42.48px] rounded-[10.892px] top-[415.76px] focus-within:border-[#2563eb] ${
-              pwBad ? "border-[#d14343]" : "border-[#dce8f5]"
-            }`}
-          >
+          <label htmlFor="password" className={`${fieldLabel} mt-[26px]`}>Create a password</label>
+          <div className={`${field} gap-3 ${pwBad ? "!border-[#d14343]" : ""}`}>
             <input
               id="password"
               type={show ? "text" : "password"}
@@ -99,95 +128,40 @@ export default function SignupPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter a password"
               aria-describedby="pw-rule"
-              className="figma-input absolute left-[calc(50%-217.83px)] right-[80px] top-[calc(50%-10.89px)] h-[21.783px] leading-[21.783px] text-[17.426px] tracking-[0.1743px] font-bold text-[#101727]"
+              className={fieldInput}
             />
-            <button
-              type="button"
-              onClick={() => setShow(!show)}
-              className="-translate-x-1/2 absolute leading-[25px] left-[430.84px] text-[#2563eb] text-[18px] text-center top-[calc(50%-12.17px)] tracking-[0.36px] w-[49px] bg-transparent border-0 p-0 font-semibold"
-            >
+            <button type="button" onClick={() => setShow(!show)} className="text-[#2563eb] text-[18px] leading-[25px] tracking-[0.36px] font-semibold bg-transparent border-0 p-0">
               {show ? "Hide" : "Show"}
             </button>
           </div>
-
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={agree}
-            aria-label="I agree to the Terms and Privacy Policy"
-            onClick={() => setAgree(!agree)}
-            className={`absolute border border-solid rounded-[4px] p-0 flex items-center justify-center ${
-              agree ? "bg-[#101722] border-[#101722]" : "bg-white border-[#758197]"
-            } ${touched && !agree ? "border-[#d14343]" : ""}`}
-            style={{ inset: "75.75% 88.43% 21.53% 8.01%" }}
-          >
-            {agree && (
-              <svg width="11" height="9" viewBox="0 0 12.8 10.8" fill="none" aria-hidden>
-                <path d="M0.9 5.9L4.9 9.9L11.9 0.9" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-          </button>
-          <p className="-translate-x-1/2 absolute font-bold left-[222.5px] text-[#758197] text-center top-[556px] tracking-[0.16px] whitespace-nowrap m-0">
-            <span className="leading-[20px] text-[16px] cursor-pointer" onClick={() => setAgree(!agree)}>{`I agree to the `}</span>
-            <a href="#" onClick={(e) => e.preventDefault()} className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[16px] underline">
-              Terms and Privacy Policy.
-            </a>
+          <p id="pw-rule" className={`font-semibold text-[16px] sm:text-[18px] leading-[25px] m-0 mt-[14px] ${pwBad ? "text-[#d14343]" : "text-[#52637d]"}`}>
+            Use at least 8 characters, including one number and one upper case letter.
           </p>
+
+          <div className="flex items-center gap-[12px] mt-[15px] font-bold text-[15px] sm:text-[16px] leading-[20px] tracking-[0.16px] text-[#758197]">
+            <Checkbox checked={agree} onToggle={() => setAgree(!agree)} label="I agree to the Terms and Privacy Policy" size={20} radius={4} invalid={touched && !agree} />
+            <span>
+              <span className="cursor-pointer" onClick={() => setAgree(!agree)}>I agree to the </span>
+              <a href="#" onClick={(e) => e.preventDefault()} className="font-extrabold text-[#101727] underline decoration-[7%]">Terms and Privacy Policy.</a>
+            </span>
+          </div>
 
           <button
             type="submit"
             aria-disabled={!valid}
-            className={`-translate-x-1/2 absolute border-[#dce8f5] border-[1.089px] border-solid h-[56.64px] left-[calc(50%-11.5px)] overflow-clip rounded-[10.892px] top-[600.91px] w-[475px] p-0 transition-colors ${
+            className={`w-full h-[56.64px] mt-[25px] border-[1.089px] border-[#dce8f5] rounded-[10.892px] font-bold text-[19.605px] tracking-[0.196px] text-white transition-colors ${
               valid ? "bg-[#101722] hover:bg-[#1d242f]" : "bg-[#90949b]"
             }`}
           >
-            <span className="-translate-x-1/2 absolute font-bold h-[20px] leading-[21.783px] left-[calc(50%+0.5px)] text-[19.605px] text-center text-white top-[calc(50%-10.32px)] tracking-[0.196px] w-[158px]">
-              Create account
-            </span>
+            Create account
           </button>
 
-          <p className="-translate-x-1/2 absolute font-bold left-[calc(20%+168.6px)] text-[#758197] text-center top-[682.64px] tracking-[0.18px] whitespace-nowrap m-0">
-            <span className="leading-[20px] text-[18px]">{`Already have an account? `}</span>
-            <Link href="/" className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[18px] underline">
-              Log in
-            </Link>
+          <p className="font-bold text-[#758197] text-center text-[16px] sm:text-[18px] tracking-[0.18px] leading-[20px] m-0 mt-[25px]">
+            Already have an account?{" "}
+            <Link href="/" className="font-extrabold text-[#101727] underline decoration-[7%]">Log in</Link>
           </p>
         </form>
-
-        <MarketingHeader onDemo={() => (window.location.href = "mailto:demo@clinora.app?subject=Book%20a%20demo")} />
-
-        <div className="-translate-x-1/2 absolute bg-[#101727] h-[38px] left-[calc(12.5%+47px)] overflow-clip rounded-[17px] top-[227px] w-[296px]">
-          <Img src="c115b.svg" className="-translate-y-1/2 left-[13px] size-[12px] top-1/2" />
-          <div className="-translate-x-1/2 -translate-y-1/2 absolute flex flex-col font-semibold h-[12px] justify-center left-[calc(50%+6.5px)] text-[16px] text-center text-white top-1/2 tracking-[0.32px] w-[243px]">
-            <p className="leading-[12px] m-0">BUILT FOR HOSPITAL LEADERS</p>
-          </div>
-        </div>
-        <div className="absolute font-medium left-[79px] text-[#101727] text-[78px] top-[286px] tracking-[-2.73px] w-[619px]">
-          <p className="leading-[1.05] m-0">Your entire hospital.</p>
-          <p className="leading-[1.05] m-0">One clear view.</p>
-        </div>
-        <div className="absolute font-semibold left-[79px] text-[#101727] text-[18px] top-[487px] tracking-[0.36px] w-[820px]">
-          <p className="leading-[28px] m-0">Connect revenue, operations and patient experience in one intelligent platform.</p>
-          <p className="leading-[28px] m-0">Give every leadership decision a clearer picture.</p>
-        </div>
-        <p
-          id="pw-rule"
-          className={`absolute font-semibold leading-[25px] left-[calc(58.33%+9px)] text-[18px] top-[645px] w-[475px] m-0 ${pwBad ? "text-[#d14343]" : "text-[#52637d]"}`}
-        >
-          Use at least 8 characters, including one number and one upper case letter.
-        </p>
-
-        <p className="absolute font-bold leading-[25px] left-[127px] text-[#0b1220] text-[20px] top-[675px] w-[820px] m-0">Read-only access to your data</p>
-        <Img src="7bf3c.svg" className="left-[79px] size-[32px] top-[671px]" />
-        <p className="absolute font-bold leading-[25px] left-[127px] text-[#0b1220] text-[20px] top-[728px] w-[820px] m-0">Free to get started</p>
-        <div className="absolute bg-[#fff6db] left-[79px] overflow-clip rounded-[8px] size-[32px] top-[724px]">
-          <Img src="414f2.svg" className="left-[4px] size-[24px] top-[4px]" />
-        </div>
-        <p className="absolute font-bold leading-[25px] left-[127px] text-[#0b1220] text-[20px] top-[622px] w-[820px] m-0">First insight in about 10 minutes</p>
-        <div className="absolute bg-[#e5f0ff] left-[79px] overflow-clip rounded-[8px] size-[32px] top-[618px]">
-          <Img src="156cd.svg" className="left-[4px] size-[24px] top-[4px]" />
-        </div>
-      </div>
-    </Canvas>
+      </main>
+    </div>
   );
 }

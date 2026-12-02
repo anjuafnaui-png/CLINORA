@@ -2,66 +2,33 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Canvas, Img, StepProgress, UserMenu } from "@/components/frame";
-import { Sidebar } from "@/components/sidebar";
+import { Icon, asset } from "@/components/frame";
+import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } from "@/components/sidebar";
 
-type Kpi = {
-  left: number;
-  top: number;
-  inner: number; // 18 for the first card, 19 for the others (Figma)
-  iconBg: string;
-  icon: string;
-  title: string;
-  delta: string;
-  rowLeft: number;
-  badgeW?: number;
-  vsLeft: number;
-  valueFrameLeft: number;
-  valueTop: number;
-  valueLeft: number;
-  value: string;
-  chart: string;
-};
+type Kpi = { iconBg: string; icon: string; title: string; delta: string; value: string; chart: string };
 
 const KPIS: Kpi[] = [
-  { left: 337, top: 256, inner: 18, iconBg: "#e2fbee", icon: "7f6b0.svg", title: "Total OPD Revenue", delta: "+11%", rowLeft: 10, vsLeft: 61, valueFrameLeft: 108, valueTop: 1, valueLeft: 31, value: "₹62.6L", chart: "chart-revenue.svg" },
-  { left: 607, top: 257, inner: 19, iconBg: "#e5f0ff", icon: "ba9b6.svg", title: "Total Consultations", delta: "+9%", rowLeft: 19, vsLeft: 61, valueFrameLeft: 105, valueTop: -1, valueLeft: 44, value: "1,284", chart: "chart-consult.svg" },
-  { left: 877, top: 258, inner: 19, iconBg: "#fff6db", icon: "bd802.svg", title: "Slot Utilization", delta: "+3%", rowLeft: 19, badgeW: 52, vsLeft: 60, valueFrameLeft: 105, valueTop: -1, valueLeft: 55, value: "87%", chart: "chart-slot.svg" },
+  { iconBg: "#e2fbee", icon: "7f6b0.svg", title: "Total OPD Revenue", delta: "+11%", value: "₹62.6L", chart: "chart-revenue.svg" },
+  { iconBg: "#e5f0ff", icon: "ba9b6.svg", title: "Total Consultations", delta: "+9%", value: "1,284", chart: "chart-consult.svg" },
+  { iconBg: "#fff6db", icon: "bd802.svg", title: "Slot Utilization", delta: "+3%", value: "87%", chart: "chart-slot.svg" },
 ];
 
 function KpiCard({ k }: { k: Kpi }) {
-  const o = k.inner;
   return (
-    <div
-      className="absolute bg-white border border-[#eaf1f9] border-solid overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)] h-[198px] w-[248px]"
-      style={{ left: k.left, top: k.top }}
-    >
-      <div className="absolute overflow-clip rounded-[8px] size-[40px]" style={{ left: o, top: o, background: k.iconBg }}>
-        <Img src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
+    <div className="bg-white border border-[#eaf1f9] rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)] h-[198px] p-[18px] flex flex-col">
+      <span className="relative block rounded-[8px] size-[40px] shrink-0" style={{ background: k.iconBg }}>
+        <Icon src={k.icon} size={[24, 24]} className="absolute left-[8px] top-[8px]" />
+      </span>
+      <p className="font-bold leading-[1.25] text-[#101727] text-[14px] m-0 mt-[8px]">{k.title}</p>
+      <div className="flex items-center gap-[8px] mt-[8px] h-[30px]">
+        <span className="bg-[#e2fbee] flex gap-[4px] items-center px-[8px] py-[4px] rounded-[100px]">
+          <Icon src="e3d6e.svg" size={[10, 10]} />
+          <span className="font-semibold leading-[1.25] text-[#279f68] text-[12px] whitespace-nowrap">{k.delta}</span>
+        </span>
+        <span className="font-semibold leading-[1.25] text-[#7b8ba5] text-[11px] whitespace-nowrap">vs last month</span>
+        <span className="ml-auto font-bold leading-[1.25] text-[#101727] text-[24px] whitespace-nowrap">{k.value}</span>
       </div>
-      <p className="absolute font-bold leading-[1.25] text-[#101727] text-[14px] m-0" style={{ left: o, right: o, top: o + 48 }}>
-        {k.title}
-      </p>
-      <div className="absolute h-[30px] overflow-clip w-[212px]" style={{ left: k.rowLeft, top: o + 74 }}>
-        <div
-          className="absolute bg-[#e2fbee] flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[3.5px]"
-          style={{ width: k.badgeW }}
-        >
-          <div className="relative shrink-0 size-[10px]">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src="/figma/e3d6e.svg" />
-          </div>
-          <p className="font-semibold leading-[1.25] relative shrink-0 text-[#279f68] text-[12px] whitespace-nowrap m-0">{k.delta}</p>
-        </div>
-        <p className="absolute font-semibold leading-[1.25] text-[#7b8ba5] text-[11px] top-[8px] whitespace-nowrap m-0" style={{ left: k.vsLeft }}>
-          vs last month
-        </p>
-        <div className="absolute h-[30px] overflow-clip w-[109px]" style={{ left: k.valueFrameLeft, top: k.valueTop }}>
-          <p className="absolute font-bold leading-[1.25] text-[#101727] text-[24px] top-0 whitespace-nowrap m-0" style={{ left: k.valueLeft }}>
-            {k.value}
-          </p>
-        </div>
-      </div>
-      <Img src={k.chart} className="h-[48px] w-[210px]" style={{ left: o, top: o + 112 }} />
+      <img alt="" src={asset(k.chart)} className="mt-auto h-[48px] w-[210px] max-w-full object-left object-contain" />
     </div>
   );
 }
@@ -78,124 +45,110 @@ export default function InsightStep() {
   };
 
   return (
-    <Canvas name="first insight">
-      <div className="bg-[#edf2fc] relative size-full">
-        <Sidebar step={3} />
+    <OnboardingShell
+      step={3}
+      progress={100}
+      progressLabel="Step 3 of 3 · all set"
+      footer={
+        <FooterRow
+          left={<TextButton onClick={() => router.push("/onboarding/connect")}>Back</TextButton>}
+          right={<PrimaryButton bg="#1d242f" onClick={() => flash("The dashboard is coming soon.")}>Go to Dashboard</PrimaryButton>}
+        />
+      }
+    >
+      <StepHeading eyebrow="Step 3 of 3" title="Your first insight is ready" sub="Built it from 1284 consultations across 7 departments." />
 
-        <p className="absolute font-medium leading-[26px] left-[338px] text-[#52637d] text-[18px] top-[105px] w-[850px] m-0">Step 3 of 3</p>
-        <h1 className="absolute font-bold leading-[54px] left-[331px] text-[#101727] text-[44px] top-[134px] w-[1050px] m-0">
-          Your first insight is ready
-        </h1>
-        <p className="absolute font-normal leading-[30px] left-[338px] text-[#52637d] text-[22px] top-[194px] w-[1050px] m-0">
-          Built it from 1284 consultations across 7 departments.
-        </p>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[22px] max-w-[1058px]">
         {KPIS.map((k) => (
           <KpiCard key={k.title} k={k} />
         ))}
-
         {/* Locked KPI (node 3:1177) */}
-        <div className="absolute bg-gradient-to-b border-2 border-[#b8c4d8] border-dashed from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)] h-[198px] w-[248px] left-[1147px] top-[259px]">
-          <div className="absolute bg-white border border-[#e3e9f3] border-solid left-[17px] opacity-97 overflow-clip rounded-[8px] size-[40px] top-[17px]">
-            <Img src="b6f03.svg" className="left-[7px] size-[24px] top-[7px]" />
-          </div>
-          <p className="absolute font-semibold leading-[1.25] left-[17px] right-[17px] text-[#101727] text-[14px] top-[65px] m-0">Patient NPS</p>
-          <p className="absolute font-medium leading-[1.25] left-[17px] right-[17px] text-[#7b8ba5] text-[14px] top-[91px] m-0">Connect feedback to apply</p>
+        <div className="bg-gradient-to-b from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] border-2 border-dashed border-[#b8c4d8] rounded-[16px] h-[198px] p-[15px] flex flex-col">
+          <span className="relative block bg-white border border-[#e3e9f3] rounded-[8px] size-[40px] shrink-0">
+            <Icon src="b6f03.svg" size={[24, 24]} className="absolute left-[7px] top-[7px]" />
+          </span>
+          <p className="font-semibold leading-[1.25] text-[#101727] text-[14px] m-0 mt-[8px]">Patient NPS</p>
+          <p className="font-medium leading-[1.25] text-[#7b8ba5] text-[14px] m-0 mt-[8px]">Connect feedback to apply</p>
           <button
             type="button"
             onClick={() => router.push("/onboarding/connect")}
-            className="absolute bg-white border border-[#bcc9df] border-solid h-[45px] left-[17px] rounded-[16px] top-[131px] w-[112px] p-0 hover:bg-[#f2f5fc]"
+            className="mt-auto bg-white border border-[#bcc9df] h-[45px] w-[112px] rounded-[16px] font-bold text-[#171e2d] text-[18px] leading-[26px] hover:bg-[#f2f5fc]"
           >
-            <span className="-translate-x-1/2 absolute font-bold leading-[26px] left-[55px] text-[#171e2d] text-[18px] text-center top-[calc(50%-12.5px)] w-[112px]">
-              Connect
-            </span>
+            Connect
           </button>
         </div>
-
-        {/* AI recommendation (node 3:1185) */}
-        <div
-          className="absolute border border-solid border-white overflow-clip rounded-[16px] left-[336px] top-[478px] w-[1061px] h-[329px]"
-          style={{
-            backgroundImage:
-              "linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.2) 100%), linear-gradient(180deg, rgb(247, 250, 255) 0%, rgb(234, 243, 255) 65%, rgb(245, 250, 255) 100%)",
-          }}
-        >
-          <p className="absolute font-bold leading-[28px] left-[64px] text-[#101727] text-[21px] top-[29px] whitespace-nowrap m-0">Clinora AI Recomendation</p>
-          <p className="absolute font-bold leading-[28px] left-[23px] text-[#101727] text-[21px] top-[78px] w-[433px] m-0">
-            Reallocate 2 neurologists to reduse patient wait time in OPD{" "}
-          </p>
-          <p className="absolute font-normal h-[22px] leading-[26px] left-[23px] text-[#52637d] text-[18px] top-[182px] w-[159px] m-0">Estimated impact</p>
-          <p className="absolute font-medium h-[22px] leading-[26px] left-[23px] text-[#0ba472] text-[18px] top-[208px] w-[193px] m-0">18% lower waiting time</p>
-          <p className="absolute font-normal h-[22px] leading-[26px] left-[24px] text-[#52637d] text-[18px] top-[245px] w-[193px] m-0">Updated 2 min ago.</p>
-          <div className="absolute bg-[#edf2fc] left-[16px] overflow-clip rounded-[10px] size-[40px] top-[23px]">
-            <Img src="de567.svg" className="left-[8px] size-[24px] top-[8px]" />
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setApplied(true);
-              flash("Recommendation applied. We'll track the waiting-time impact.");
-            }}
-            disabled={applied}
-            className="absolute bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] h-[52px] left-[400px] overflow-clip rounded-[16px] top-[216px] w-[112px] border-0 p-0 hover:brightness-105 disabled:cursor-default"
-          >
-            <span className="-translate-x-1/2 absolute font-bold leading-[1.25] left-[calc(50%+0.5px)] text-[18px] text-center text-white top-[calc(50%-11px)] whitespace-nowrap">
-              {applied ? "Applied" : "Apply"}
-            </span>
-          </button>
-
-          <div className="-translate-y-1/2 absolute bg-white border border-solid border-white h-[270px] left-[555px] overflow-clip rounded-[16px] top-[calc(50%+0.5px)] w-[475px]">
-            <p className="absolute font-extrabold leading-[28px] left-[19px] text-[#101727] text-[18px] top-[14px] whitespace-nowrap m-0">Why Clinora suggest this</p>
-            <p className="absolute font-bold leading-[28px] left-[19px] text-[#52637d] text-[16px] top-[168px] whitespace-nowrap m-0">DATA USED</p>
-            <p className="absolute font-bold h-[25px] leading-[28px] left-[75px] text-[#101727] text-[16px] top-[197px] w-[153px] m-0">Appointments &amp; OPD</p>
-            <Img src="1477e.svg" className="h-[9px] left-[23px] top-[54px] w-[11px]" inset="-10% -8.18%" />
-            <Img src="1477e.svg" className="h-[9px] left-[23px] top-[102px] w-[11px]" inset="-10% -8.18%" />
-            <Img src="1477e.svg" className="h-[9px] left-[23px] top-[129px] w-[11px]" inset="-10% -8.18%" />
-            <div className="absolute font-medium left-[49px] text-[#101727] text-[16px] top-[46px] tracking-[0.32px] whitespace-nowrap">
-              <p className="leading-[22px] m-0">OPD waits average 24 min, above your 20 min</p>
-              <p className="leading-[22px] m-0">target </p>
-            </div>
-            <p className="absolute font-medium leading-[22px] left-[48px] text-[#101727] text-[16px] top-[96px] tracking-[0.32px] whitespace-nowrap m-0">
-              Neurology has the busiest schedule this month.{" "}
-            </p>
-            <p className="absolute font-medium leading-[22px] left-[48px] text-[#101727] text-[16px] top-[124px] tracking-[0.32px] whitespace-nowrap m-0">
-              Slot utilization is 87%, leaving littile spare capacity.{" "}
-            </p>
-            <p className="absolute font-medium h-[19px] leading-[22px] left-[75px] text-[#7b8ba5] text-[16px] top-[224px] tracking-[0.32px] w-[221px] m-0">
-              1,284 consultations. this month{" "}
-            </p>
-            <Img src="2aaa4.svg" className="h-0 left-[13px] top-[162px] w-[414px]" inset="-1px 0 0 0" />
-            <div className="absolute bg-[#e2fbee] left-[23px] overflow-clip rounded-[8px] size-[40px] top-[203px]">
-              <Img src="2ca6b.svg" className="left-[8px] size-[24px] top-[8px]" />
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => router.push("/onboarding/connect")}
-          className="absolute font-semibold leading-[26px] left-[354px] text-[#52637d] text-[18px] top-[944px] bg-transparent border-0 p-0 text-left hover:text-[#101727]"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={() => flash("The dashboard is coming soon.")}
-          className="absolute bg-[#1d242f] rounded-[16px] left-[1146px] top-[922px] w-[254px] h-[60px] border-0 p-0 text-left hover:bg-[#101727]"
-        >
-          <span className="absolute font-bold leading-[26px] left-[calc(50%-91px)] text-[18px] text-white top-[calc(50%-13px)] w-[220px]">Go to Dashboard</span>
-          <Img src="df81e.svg" className="h-[12px] left-[217px] top-[24px] w-[14px]" inset="-7.08% -6.07%" />
-        </button>
-
-        {toast && (
-          <div role="status" className="absolute left-1/2 -translate-x-1/2 top-[846px] bg-[#101727] text-white font-semibold text-[16px] leading-[22px] px-[20px] py-[12px] rounded-[12px] shadow-lg">
-            {toast}
-          </div>
-        )}
-
-        <StepProgress left={335} fill={749} label="Step 3 of 3 · all set" />
-        <UserMenu portraitLeft={1206} />
       </div>
-    </Canvas>
+
+      {/* AI recommendation (node 3:1185) */}
+      <div
+        className="mt-[20px] max-w-[1061px] border border-white rounded-[16px] p-[16px] sm:p-[23px] lg:pr-[30px] flex flex-col lg:flex-row gap-6 lg:gap-[40px]"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.2) 100%), linear-gradient(180deg, rgb(247,250,255) 0%, rgb(234,243,255) 65%, rgb(245,250,255) 100%)",
+        }}
+      >
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="flex items-center gap-[8px] -ml-[7px]">
+            <span className="relative bg-[#edf2fc] rounded-[10px] size-[40px] shrink-0">
+              <Icon src="de567.svg" size={[24, 24]} className="absolute left-[8px] top-[8px]" />
+            </span>
+            <p className="font-bold leading-[28px] text-[#101727] text-[19px] sm:text-[21px] m-0">Clinora AI Recomendation</p>
+          </div>
+          <p className="font-bold leading-[28px] text-[#101727] text-[19px] sm:text-[21px] m-0 mt-[18px] max-w-[433px]">
+            Reallocate 2 neurologists to reduse patient wait time in OPD
+          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4 mt-auto pt-[40px]">
+            <div className="font-normal text-[18px] leading-[26px]">
+              <p className="text-[#52637d] m-0">Estimated impact</p>
+              <p className="text-[#0ba472] font-medium m-0">18% lower waiting time</p>
+              <p className="text-[#52637d] m-0 mt-[11px]">Updated 2 min ago.</p>
+            </div>
+            <button
+              type="button"
+              disabled={applied}
+              onClick={() => {
+                setApplied(true);
+                flash("Recommendation applied. We'll track the waiting-time impact.");
+              }}
+              className="bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] h-[52px] w-[112px] rounded-[16px] border-0 font-bold text-[18px] text-white hover:brightness-105 disabled:cursor-default lg:mb-[8px]"
+            >
+              {applied ? "Applied" : "Apply"}
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white border border-white rounded-[16px] lg:w-[475px] shrink-0 px-[19px] pt-[14px] pb-[20px]">
+          <p className="font-extrabold leading-[28px] text-[#101727] text-[18px] m-0">Why Clinora suggest this</p>
+          <ul className="list-none p-0 m-0 mt-[4px] flex flex-col gap-[6px] pb-[14px] border-b border-[#e3e9f3]">
+            {[
+              "OPD waits average 24 min, above your 20 min target",
+              "Neurology has the busiest schedule this month.",
+              "Slot utilization is 87%, leaving littile spare capacity.",
+            ].map((t) => (
+              <li key={t} className="flex gap-[15px] font-medium text-[#101727] text-[15px] sm:text-[16px] tracking-[0.32px] leading-[22px]">
+                <Icon src="1477e.svg" size={[11, 9]} inset="-10% -8.18%" className="mt-[7px] ml-[4px]" />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="font-bold leading-[28px] text-[#52637d] text-[16px] m-0 mt-[5px]">DATA USED</p>
+          <div className="flex items-center gap-[12px] mt-[4px] ml-[4px]">
+            <span className="relative bg-[#e2fbee] rounded-[8px] size-[40px] shrink-0">
+              <Icon src="2ca6b.svg" size={[24, 24]} className="absolute left-[8px] top-[8px]" />
+            </span>
+            <span>
+              <span className="block font-bold leading-[24px] text-[#101727] text-[16px]">Appointments &amp; OPD</span>
+              <span className="block font-medium leading-[22px] text-[#7b8ba5] text-[16px] tracking-[0.32px]">1,284 consultations. this month</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {toast && (
+        <div role="status" className="fixed left-1/2 -translate-x-1/2 bottom-[110px] z-20 bg-[#101727] text-white font-semibold text-[16px] leading-[22px] px-[20px] py-[12px] rounded-[12px] shadow-lg max-w-[90vw] text-center">
+          {toast}
+        </div>
+      )}
+    </OnboardingShell>
   );
 }
