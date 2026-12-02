@@ -196,7 +196,7 @@ export function OnboardingShell({
             </div>
           </div>
           <div className="flex-1">{children}</div>
-          <div className="pt-8">{footer}</div>
+          <div className="pt-8 max-w-[1068px]">{footer}</div>
         </div>
       </div>
     </div>

@@ -58,7 +58,7 @@ export default function InsightStep() {
     >
       <StepHeading eyebrow="Step 3 of 3" title="Your first insight is ready" sub="Built it from 1284 consultations across 7 departments." />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[22px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[22px] max-w-[1058px]">
         {KPIS.map((k) => (
           <KpiCard key={k.title} k={k} />
         ))}
@@ -81,7 +81,7 @@ export default function InsightStep() {
 
       {/* AI recommendation (node 3:1185) */}
       <div
-        className="mt-[20px] border border-white rounded-[16px] p-[16px] sm:p-[23px] lg:pr-[30px] flex flex-col lg:flex-row gap-6 lg:gap-[40px]"
+        className="mt-[20px] max-w-[1061px] border border-white rounded-[16px] p-[16px] sm:p-[23px] lg:pr-[30px] flex flex-col lg:flex-row gap-6 lg:gap-[40px]"
         style={{
           backgroundImage:
             "linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.2) 100%), linear-gradient(180deg, rgb(247,250,255) 0%, rgb(234,243,255) 65%, rgb(245,250,255) 100%)",

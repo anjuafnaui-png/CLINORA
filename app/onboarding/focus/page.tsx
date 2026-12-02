@@ -75,7 +75,7 @@ export default function FocusStep() {
       }
     >
       <StepHeading eyebrow="Welcome to Clinora · takes about 3 minutes" title="What should Clinora help you fix first?" sub="We use this to set your default dashboard and first insight." />
-      <div role="group" aria-label="Focus areas" className="grid grid-cols-1 md:grid-cols-2 gap-x-[24px] gap-y-[11px] md:-ml-[5px]">
+      <div role="group" aria-label="Focus areas" className="grid grid-cols-1 md:grid-cols-2 gap-x-[24px] gap-y-[11px] md:-ml-[5px] max-w-[1076px]">
         {OPTIONS.map((o) => (
           <FocusCard key={o.id} o={o} selected={selected.includes(o.id)} onToggle={() => toggle(o.id)} />
         ))}
