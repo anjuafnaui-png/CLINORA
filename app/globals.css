@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
+/*
+ * Clinora design tokens, taken from the Figma file (CLINORA › onboarding).
+ * Named Figma variables: text (tertiary), border/subtle, space/192.
+ * The remaining values are the raw styles used across the onboarding frames.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --text-tertiary: #ffffff;
+  --border-subtle: #dce8f5;
+  --space-192: 192px;
+
+  --ink: #101727;
+  --ink-button: #101722;
+  --slate: #52637d;
+  --muted: #758197;
+  --muted-2: #7b8ba5;
+  --brand-green: #10c58a;
+  --surface: #edf2fc;
+  --line: #e3e9f3;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-urbanist);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-muted: var(--muted);
+  --color-brand-green: var(--brand-green);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-border-subtle: var(--border-subtle);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-urbanist), sans-serif;
+}
+
+/* Inputs drawn over Figma fields: no browser chrome, design typography only. */
+.figma-input {
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+}
+.figma-input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+  opacity: 1;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
