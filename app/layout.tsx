@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { FitScreen } from "@/components/fit";
 
 export const metadata: Metadata = {
   title: "Clinora",
@@ -13,7 +12,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <FitScreen>{children}</FitScreen>
+        {children}
       </body>
     </html>
   );

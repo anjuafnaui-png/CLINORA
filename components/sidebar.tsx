@@ -79,7 +79,7 @@ function Marker({ n, top, state }: { n: number; top: number; state: "active" | "
 }
 
 /** Step list for the desktop rail; positions follow the Figma frames. */
-function Steps({ step, started }: { step: 1 | 2 | 3; started: boolean }) {
+export function Steps({ step, started }: { step: 1 | 2 | 3; started: boolean }) {
   const rows = [
     { n: 1, text: "Your focus", top: 149 },
     { n: 2, text: "Connect data", top: 219 },
