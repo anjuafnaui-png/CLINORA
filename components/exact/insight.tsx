@@ -78,7 +78,7 @@ export default function InsightStep() {
   };
 
   return (
-    <Canvas name="first insight" sidebar={<Sidebar step={3} />}>
+    <Canvas name="first insight" sidebar={<Sidebar step={3} />} profile={<UserMenu portraitLeft={1206} />}>
       <div className="bg-[#edf2fc] relative size-full">
 
         <p className="absolute font-medium leading-[26px] left-[338px] text-[#52637d] text-[18px] top-[105px] w-[850px] m-0">Step 3 of 3</p>
@@ -193,7 +193,6 @@ export default function InsightStep() {
         )}
 
         <StepProgress left={335} fill={749} label="Step 3 of 3 · all set" />
-        <UserMenu portraitLeft={1206} />
       </div>
     </Canvas>
   );

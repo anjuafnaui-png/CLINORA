@@ -110,7 +110,7 @@ export default function ConnectStep() {
   };
 
   return (
-    <Canvas name="step 2" sidebar={<Sidebar step={2} started={connected.length > 0} />}>
+    <Canvas name="step 2" sidebar={<Sidebar step={2} started={connected.length > 0} />} profile={<UserMenu portraitLeft={1206} />}>
       <div className="bg-[#edf2fc] relative size-full">
 
         <p className="absolute font-medium leading-[26px] left-[346px] text-[#52637d] text-[18px] top-[118px] w-[850px] m-0">Step 2 of 3</p>
@@ -165,8 +165,6 @@ export default function ConnectStep() {
           </span>
           <Img src="df81e.svg" className="h-[12px] left-[234px] top-[24px] w-[14px]" inset="-7.08% -6.07%" />
         </button>
-
-        <UserMenu portraitLeft={1206} />
         <StepProgress left={348} fill={connected.length ? 462 : 209} label="Step 2 of 3 · about 2 min left" />
       </div>
     </Canvas>

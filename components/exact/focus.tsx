@@ -106,7 +106,7 @@ export default function FocusStep() {
   };
 
   return (
-    <Canvas name="step 1" sidebar={<Sidebar step={1} started={selected.length > 0} />}>
+    <Canvas name="step 1" sidebar={<Sidebar step={1} started={selected.length > 0} />} profile={<UserMenu portraitLeft={1198} />}>
       <div className="bg-[#edf2fc] relative size-full">
         <StepProgress left={343} fill={selected.length ? 209 : 0} label="Step 1 of 3 · about 2 min left" />
 
@@ -141,8 +141,6 @@ export default function FocusStep() {
           <span className="absolute font-bold leading-[26px] left-[28px] text-[18px] text-white top-[17px] w-[100px]">Continue</span>
           <Img src="df81e.svg" className="h-[12px] left-[128px] top-[24px] w-[14px]" inset="-7.08% -6.07%" />
         </button>
-
-        <UserMenu portraitLeft={1198} />
       </div>
     </Canvas>
   );

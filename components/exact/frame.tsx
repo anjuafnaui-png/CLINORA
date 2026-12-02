@@ -22,12 +22,15 @@ export function Canvas({
   name,
   variant = "app",
   sidebar,
+  profile,
 }: {
   children: ReactNode;
   name: string;
   variant?: "app" | "marketing";
   /** App screens: the 290px rail, kept flush left while the content is centred beside it. */
   sidebar?: ReactNode;
+  /** App screens: the profile menu, kept at the top-right corner of the window. */
+  profile?: ReactNode;
 }) {
   const [box, setBox] = useState<{ s: number; vw: number } | null>(null);
 
@@ -59,6 +62,7 @@ export function Canvas({
 
   // App screens: rail (design x 0–290) flush left; content (design x 290–1440) centred in the rest.
   const RAIL = 290;
+  const PROFILE = 250;
   const free = vw - RAIL * s - (W - RAIL) * s;
   const shift = Math.max(0, free / 2); // extra space split evenly left/right of the content
   return (
@@ -69,6 +73,14 @@ export function Canvas({
           {children}
         </div>
       </div>
+      {profile && (
+        // Design x 1190–1440 (profile block + its 36px right margin), pinned to the window's right edge
+        <div className="absolute right-0 top-0 overflow-hidden" style={{ width: PROFILE * s, height: 96 * s }}>
+          <div className="absolute top-0 origin-top-left" style={{ left: -(W - PROFILE) * s, width: W, height: 96, transform: `scale(${s})` }}>
+            {profile}
+          </div>
+        </div>
+      )}
       {sidebar && (
         <div className="absolute left-0 top-0 overflow-hidden" style={{ width: RAIL * s, height: H * s }}>
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: RAIL, height: H, transform: `scale(${s})` }}>
