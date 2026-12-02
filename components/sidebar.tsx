@@ -188,7 +188,7 @@ export function OnboardingShell({
           <MobileSteps step={step} started={started} />
         </div>
 
-        <div className="w-full flex-1 flex flex-col px-4 sm:px-6 lg:pl-[56px] lg:pr-[40px] pb-6 lg:pb-[42px]">
+        <div className="w-full max-w-[1164px] mx-auto flex-1 flex flex-col px-4 sm:px-6 lg:pl-[56px] lg:pr-[40px] pb-6 lg:pb-[42px]">
           <div className="flex items-start justify-between gap-6 pt-5 lg:pt-[31px]">
             <StepProgress pct={progress} label={progressLabel} />
             <div className="hidden lg:block pt-[1px]">

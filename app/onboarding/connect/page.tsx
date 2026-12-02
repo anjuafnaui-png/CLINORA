@@ -105,7 +105,7 @@ export default function ConnectStep() {
 
       <div className="bg-white rounded-[31px] mt-[46px] max-w-[1068px] px-[25px] py-[16px] pb-[22px]">
         <p className="font-bold leading-[28px] text-[#101727] text-[20px] m-0">What happens when you continue</p>
-        <ol className="list-none m-0 p-0 mt-[10px] grid grid-cols-1 md:grid-cols-3 xl:grid-cols-[351px_388px_1fr] gap-x-4 gap-y-2">
+        <ol className="list-none m-0 p-0 mt-[10px] grid grid-cols-1 md:grid-cols-3 xl:grid-cols-[351px_388px_1fr] gap-x-4 xl:gap-x-0 gap-y-2">
           {["We import your data.", "We build your workspace.", "You see your first insight."].map((t, i) => (
             <li key={t} className="flex items-center gap-[12px] font-semibold text-[#101727] text-[17px] md:text-[18px] leading-[25px]">
               <span className="flex items-center justify-center size-[28px] rounded-full bg-[#101727] text-white font-bold text-[15.714px] shrink-0">{i + 1}</span>
