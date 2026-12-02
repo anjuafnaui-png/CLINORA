@@ -28,7 +28,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="relative min-h-[var(--fit-h,100vh)] flex flex-col">
       <HeroBackground />
       <MarketingHeader />
 

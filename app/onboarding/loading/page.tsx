@@ -91,7 +91,7 @@ export default function LoadingStep() {
     >
       <StepHeading eyebrow="One moment" title="Getting your first insight ready" sub="About a minute. You do not need to do anything" />
 
-      <div className="bg-white rounded-[21px] max-w-[1048px] px-6 sm:pl-[52px] sm:pr-8 py-8 sm:py-[40px] flex flex-col sm:flex-row items-center sm:items-start gap-8 sm:gap-[54px]" aria-live="polite">
+      <div className="bg-white rounded-[21px] px-6 sm:pl-[52px] sm:pr-8 py-8 sm:py-[40px] flex flex-col sm:flex-row items-center sm:items-start gap-8 sm:gap-[54px]" aria-live="polite">
         <div className="relative size-[185.764px] shrink-0 sm:mt-[30px]">
           <img alt="" src={asset("4ae43.svg")} className="absolute inset-0 size-full" />
           <svg className="absolute inset-0" viewBox="0 0 185.764 185.764" aria-hidden>
@@ -123,7 +123,7 @@ export default function LoadingStep() {
       </div>
 
       <p className="font-bold leading-[26px] text-[#52637d] text-[16px] uppercase m-0 mt-[20px] mb-[16px] ml-[8px] whitespace-pre">{`Your dash board is taking  shape`}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[16px] xl:gap-[17px] max-w-[1043px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[16px] xl:gap-[17px]">
         <Skeleton />
         <Skeleton />
         <Skeleton />

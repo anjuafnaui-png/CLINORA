@@ -37,7 +37,7 @@ export default function SignupPage() {
   const bad = (ok: boolean) => (touched && !ok ? "!border-[#d14343]" : "");
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="relative min-h-[var(--fit-h,100vh)] flex flex-col">
       <HeroBackground />
       <MarketingHeader />
 

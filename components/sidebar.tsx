@@ -154,14 +154,14 @@ export function OnboardingShell({
 }) {
   const firstName = useProfile().name.split(" ")[0] || "Serine";
   return (
-    <div className="min-h-screen bg-[#edf2fc] lg:flex">
-      <aside className="hidden lg:block sticky top-0 h-screen min-h-[640px] w-[290px] shrink-0 bg-white/97 border-r border-[#e3e9f3] overflow-hidden">
+    <div className="min-h-[var(--fit-h,100vh)] bg-[#edf2fc] lg:flex">
+      <aside className="hidden lg:block sticky top-0 h-[var(--fit-h,100vh)] min-h-[640px] w-[290px] shrink-0 bg-white/97 border-r border-[#e3e9f3] overflow-hidden">
         <p className="absolute font-extrabold leading-[42px] left-[32px] text-[#101727] text-[34px] top-[40px] w-[225px] m-0">CLINORA</p>
         <Steps step={step} />
         <HelpCard firstName={firstName} className="left-[21px] bottom-[43px] [@media(max-height:760px)]:hidden" />
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-[var(--fit-h,100vh)]">
         <div className="lg:hidden bg-white border-b border-[#e3e9f3] px-4 sm:px-6 pt-[14px] pb-[12px] flex flex-col gap-[12px]">
           <div className="flex items-center justify-between">
             <p className="font-extrabold text-[#101727] text-[24px] leading-[32px] m-0">CLINORA</p>
@@ -170,7 +170,7 @@ export function OnboardingShell({
           <MobileSteps step={step} />
         </div>
 
-        <div className="w-full max-w-[1150px] flex-1 flex flex-col px-4 sm:px-6 lg:pl-[56px] lg:pr-[40px] pb-6 lg:pb-[42px]">
+        <div className="w-full flex-1 flex flex-col px-4 sm:px-6 lg:pl-[56px] lg:pr-[40px] pb-6 lg:pb-[42px]">
           <div className="flex items-start justify-between gap-6 pt-5 lg:pt-[31px]">
             <StepProgress pct={progress} label={progressLabel} />
             <div className="hidden lg:block pt-[1px]">
