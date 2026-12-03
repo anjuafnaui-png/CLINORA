@@ -5,7 +5,7 @@ import { useProfile } from "@/components/exact/frame";
 import { DashShell } from "@/components/dashboard/shell";
 import { DashSidebar } from "@/components/dashboard/sidebar";
 import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
-import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors } from "@/components/dashboard/panels";
+import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors, dashLayout } from "@/components/dashboard/panels";
 import { Toast, useToast } from "@/components/dashboard/ui";
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
 
@@ -66,42 +66,45 @@ export default function DashboardPage() {
 
   return (
     <>
-    <DashShell
-      sidebar={<DashSidebar onSoon={soon} />}
-      nav={
-        <>
-          <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} />
-          <DashProfile onSoon={soon} />
-        </>
-      }
-    >
-      <div className="relative size-full bg-[#f5f9fd]">
-        {/* Hero photo behind the welcome header (node 25:28) */}
-        <div className="absolute h-[258px] left-[calc(50%+90.91px)] opacity-48 top-[58px] w-[669.126px]">
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <img alt="" className="absolute h-[125.08%] left-0 max-w-none top-[-4.79%] w-full" src="/dash/5e959.png" />
+    <DashShell>
+      {(wd) => {
+        const L = dashLayout(wd);
+        return (
+          <div className="relative size-full bg-[#f5f9fd]">
+            {/* Hero photo behind the welcome header (node 25:28) */}
+            <div className="absolute h-[258px] opacity-48 top-[58px] w-[669.126px]" style={{ left: 810.91 + L.extra }}>
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <img alt="" className="absolute h-[125.08%] left-0 max-w-none top-[-4.79%] w-full" src="/dash/5e959.png" />
+              </div>
+            </div>
+            <div
+              className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] top-[68px] w-[626px]"
+              style={{ left: 790 + L.extra }}
+            />
+
+            <DashSidebar onSoon={soon} />
+            <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} extra={L.extra} />
+            <DashProfile onSoon={soon} extra={L.extra} />
+
+            {/* Welcome (node 25:163) — personalised */}
+            <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
+              <p className="absolute font-medium left-0 text-[#101727] text-[14px] top-0 m-0">{today}</p>
+              <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
+                Welcome, {profile.name}
+              </h1>
+              <p className="absolute font-medium left-0 text-[#758197] text-[16px] top-[66px] m-0">
+                {dept === ALL ? "Here's what's happening across your hospital today." : `Here's what's happening in ${dept} today.`}
+              </p>
+            </div>
+
+            <KpiRow data={kpis(dept, period)} period={period} cardW={L.cardW} />
+            <DepartmentRevenue dept={dept} setDept={setDept} period={period} width={L.leftW} />
+            <TopDoctors dept={dept} period={period} query={query} onSoon={soon} x={L.rightX} width={L.rightW} />
+            <AiEngine dept={dept} stats={engine(dept, waitFactor)} records={records} width={L.leftW} />
+            <AiRecommendation key={dept} recs={recsFor(dept)} applied={applied} onApply={apply} updatedAt={updatedAt} now={now} x={L.rightX} width={L.rightW} />
           </div>
-        </div>
-        <div className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] left-[calc(50%+70px)] top-[68px] w-[626px]" />
-
-        {/* Welcome (node 25:163) — personalised */}
-        <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
-          <p className="absolute font-medium left-0 text-[#101727] text-[14px] top-0 m-0">{today}</p>
-          <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
-            Welcome, {profile.name}
-          </h1>
-          <p className="absolute font-medium left-0 text-[#758197] text-[16px] top-[66px] m-0">
-            {dept === ALL ? "Here's what's happening across your hospital today." : `Here's what's happening in ${dept} today.`}
-          </p>
-        </div>
-
-        <KpiRow data={kpis(dept, period)} period={period} />
-        <DepartmentRevenue dept={dept} setDept={setDept} period={period} />
-        <TopDoctors dept={dept} period={period} query={query} onSoon={soon} />
-        <AiEngine dept={dept} stats={engine(dept, waitFactor)} records={records} />
-        <AiRecommendation key={dept} recs={recsFor(dept)} applied={applied} onApply={apply} updatedAt={updatedAt} now={now} />
-
-      </div>
+        );
+      }}
     </DashShell>
     <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none">
       <Toast text={toast} />

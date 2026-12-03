@@ -67,6 +67,7 @@ export function DashTopbar({
   setPeriod,
   dept,
   setDept,
+  extra = 0,
 }: {
   query: string;
   setQuery: (v: string) => void;
@@ -74,10 +75,11 @@ export function DashTopbar({
   setPeriod: (v: string) => void;
   dept: string;
   setDept: (v: string) => void;
+  extra?: number;
 }) {
   return (
-    <div className="absolute bg-[#f3f7fc] h-[84px] left-[240px] top-0 w-[1200px]">
-      <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[20px] w-[491px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]">
+    <div className="absolute bg-[#f3f7fc] h-[84px] left-[240px] top-0" style={{ width: 1200 + extra }}>
+      <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[20px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]" style={{ width: 491 + extra / 2 }}>
         <DImg src="bb7e5.svg" className="left-[20px] size-[18px] top-[13px]" />
         <input
           type="search"
@@ -85,22 +87,23 @@ export function DashTopbar({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search patients, doctors, departments..."
           aria-label="Search patients, doctors, departments"
-          className="dash-input absolute left-[54px] top-[12px] h-[20px] w-[417px] font-medium leading-[1.25] text-[13px] text-[#101727]"
+          style={{ width: 417 + extra / 2 }}
+          className="dash-input absolute left-[54px] top-[12px] h-[20px] font-medium leading-[1.25] text-[13px] text-[#101727]"
         />
       </label>
-      <Dropdown left={535} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={76} caretLeft={122} />
-      <Dropdown left={699} width={168} icon="a7b3f.svg" value={dept} items={DEPARTMENTS} onPick={setDept} labelW={96} caretLeft={142} />
+      <Dropdown left={535 + extra / 2} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={76} caretLeft={122} />
+      <Dropdown left={699 + extra / 2} width={168} icon="a7b3f.svg" value={dept} items={DEPARTMENTS} onPick={setDept} labelW={96} caretLeft={142} />
     </div>
   );
 }
 
 /* Right cluster of node 25:129: chat, notifications, divider, profile (pinned to the window's right edge) */
-export function DashProfile({ onSoon }: { onSoon: (what: string) => void }) {
+export function DashProfile({ onSoon, extra = 0 }: { onSoon: (what: string) => void; extra?: number }) {
   const p = useProfile();
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
-    <div className="absolute left-[240px] top-0 h-[84px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
+    <div style={{ left: 240 + extra }} className="absolute top-0 h-[84px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
       <button type="button" aria-label="Messages" onClick={() => onSoon("Messages")} className="absolute left-[898px] top-[29px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
         <DImg src="d0382.svg" className="" style={{ inset: "8.33% 8.33% 8.33% 8.34%" }} inset="-3.75%" />
       </button>
