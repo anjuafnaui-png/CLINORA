@@ -1,0 +1,137 @@
+"use client";
+
+import { useState } from "react";
+import { DImg, Menu, useOutside } from "./ui";
+import { useProfile } from "@/components/exact/frame";
+
+export const PERIODS = ["Today", "This Week", "This Month", "This Quarter", "This Year"];
+export const DEPARTMENTS = ["All Departments", "Cardiology", "Orthopedics", "Pediatrics", "Neurology", "Gynecology", "ENT", "Dermatology"];
+
+function Dropdown({
+  left,
+  width,
+  icon,
+  value,
+  items,
+  onPick,
+  labelW,
+  caretLeft,
+}: {
+  left: number;
+  width: number;
+  icon: string;
+  value: string;
+  items: string[];
+  onPick: (v: string) => void;
+  labelW: number;
+  caretLeft: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
+  return (
+    <div ref={ref} className="absolute top-[20px]" style={{ left, width }}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="relative block bg-white h-[44px] w-full overflow-clip rounded-[16px] border-0 p-0 text-left cursor-pointer hover:shadow-[0_0_0_1px_#dce8f5]"
+      >
+        <DImg src={icon} className="left-[12px] size-[18px] top-[13px]" />
+        <span className="absolute font-semibold leading-[1.25] left-[38px] text-[#101727] text-[12px] top-[14.5px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ width: labelW }}>
+          {value}
+        </span>
+        <DImg src="9ec00.svg" className="size-[14px] top-[15px] transition-transform" style={{ left: caretLeft, transform: open ? "rotate(180deg)" : "none" }} />
+      </button>
+      {open && (
+        <Menu
+          items={items}
+          value={value}
+          onPick={(v) => {
+            onPick(v);
+            setOpen(false);
+          }}
+          className="left-0 top-[50px]"
+          style={{ width: Math.max(width, 168) }}
+        />
+      )}
+    </div>
+  );
+}
+
+/* Figma node 25:129 (left part: search + filters), drawn in frame coordinates */
+export function DashTopbar({
+  query,
+  setQuery,
+  period,
+  setPeriod,
+  dept,
+  setDept,
+}: {
+  query: string;
+  setQuery: (v: string) => void;
+  period: string;
+  setPeriod: (v: string) => void;
+  dept: string;
+  setDept: (v: string) => void;
+}) {
+  return (
+    <div className="absolute bg-[#f3f7fc] h-[84px] left-[240px] top-0 w-[1200px]">
+      <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[20px] w-[491px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]">
+        <DImg src="bb7e5.svg" className="left-[20px] size-[18px] top-[13px]" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search patients, doctors, departments..."
+          aria-label="Search patients, doctors, departments"
+          className="dash-input absolute left-[54px] top-[12px] h-[20px] w-[417px] font-medium leading-[1.25] text-[13px] text-[#101727]"
+        />
+      </label>
+      <Dropdown left={535} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={76} caretLeft={122} />
+      <Dropdown left={699} width={168} icon="a7b3f.svg" value={dept} items={DEPARTMENTS} onPick={setDept} labelW={96} caretLeft={142} />
+    </div>
+  );
+}
+
+/* Right cluster of node 25:129: chat, notifications, divider, profile (pinned to the window's right edge) */
+export function DashProfile({ onSoon }: { onSoon: (what: string) => void }) {
+  const p = useProfile();
+  const [open, setOpen] = useState(false);
+  const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
+  return (
+    <div className="absolute left-[240px] top-0 h-[84px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
+      <button type="button" aria-label="Messages" onClick={() => onSoon("Messages")} className="absolute left-[898px] top-[29px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
+        <DImg src="d0382.svg" className="" style={{ inset: "8.33% 8.33% 8.33% 8.34%" }} inset="-3.75%" />
+      </button>
+      <button type="button" aria-label="Notifications" onClick={() => onSoon("Notifications")} className="absolute left-[934px] top-[24px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer">
+        <DImg src="8b4c1.svg" className="inset-0" />
+      </button>
+      <div className="absolute bg-[#eaf0f7] h-[32px] left-[975px] top-[26px] w-px" />
+      <div ref={ref} className="absolute left-[992px] top-[22px] h-[40px] w-[180px]">
+        <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="relative block h-[40px] w-[180px] border-0 bg-transparent p-0 text-left cursor-pointer">
+          <span className="absolute left-0 top-0 size-[40px] rounded-full overflow-hidden">
+            <img alt="" src="/dash/ffb49.png" className="absolute inset-0 size-full" />
+          </span>
+          <span className="absolute flex flex-col gap-[4px] h-[35px] left-[52px] top-[2.5px] w-[102px] leading-[1.25] whitespace-nowrap overflow-hidden">
+            <span className="font-semibold text-[#101727] text-[13px] overflow-hidden text-ellipsis">{p.name}</span>
+            <span className="font-medium text-[#7b8ba5] text-[12px]">{p.role}</span>
+          </span>
+          <DImg src="9ec00.svg" className="left-[166px] size-[14px] top-[13px] transition-transform" style={{ transform: open ? "rotate(180deg)" : "none" }} />
+        </button>
+        {open && (
+          <Menu
+            items={["Profile", "Settings", "Log out"]}
+            value=""
+            onPick={(v) => {
+              setOpen(false);
+              if (v === "Log out") window.location.href = "/";
+              else onSoon(v);
+            }}
+            className="right-0 top-[48px] w-[168px]"
+          />
+        )}
+      </div>
+    </div>
+  );
+}

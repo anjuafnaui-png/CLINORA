@@ -179,7 +179,7 @@ export default function InsightStep() {
         </button>
         <button
           type="button"
-          onClick={() => flash("The dashboard is coming soon.")}
+          onClick={() => router.push("/dashboard")}
           className="absolute bg-[#1d242f] rounded-[16px] left-[1146px] top-[922px] w-[254px] h-[60px] border-0 p-0 text-left hover:bg-[#101727]"
         >
           <span className="absolute font-bold leading-[26px] left-[calc(50%-91px)] text-[18px] text-white top-[calc(50%-13px)] w-[220px]">Go to Dashboard</span>

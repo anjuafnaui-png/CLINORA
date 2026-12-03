@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="48" viewBox="0 0 44 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<rect width="44" height="48" rx="10" fill="#E0EBFF"/>
+<mask id="stroke0_0_15" fill="white">
+<path d="M8.13066 31.7801C10.4283 23.5007 38 27.6404 38 31.7801C34.5535 41.0944 5.83302 35.9198 8.13066 31.7801Z"/>
+</mask>
+<path id="Vector" d="M8.13066 31.7801C10.4283 23.5007 38 27.6404 38 31.7801C34.5535 41.0944 5.83302 35.9198 8.13066 31.7801Z" stroke-width="2" stroke="#4599F7" mask="url(#stroke0_0_15)"/>
+<ellipse id="Ellipse" cx="23" cy="24.5" rx="12" ry="12.5" fill="url(#paint0_linear_0_15)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_15" x1="11" y1="12" x2="11" y2="37" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B9DBFF"/>
+<stop offset="0.4" stop-color="#9562FF"/>
+<stop offset="0.7" stop-color="#1779FF"/>
+<stop offset="1" stop-color="#10D49C"/>
+</linearGradient>
+</defs>
+</svg>

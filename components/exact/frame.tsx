@@ -23,10 +23,13 @@ export function Canvas({
   variant = "app",
   sidebar,
   profile,
+  layout = {},
 }: {
   children: ReactNode;
   name: string;
   variant?: "app" | "marketing";
+  /** Frame geometry for app screens (defaults: onboarding frames). */
+  layout?: { h?: number; rail?: number; profileW?: number; profileH?: number; bg?: string; railBg?: string; railBorder?: string; scrollWhenNarrow?: boolean };
   /** App screens: the 290px rail, kept flush left while the content is centred beside it. */
   sidebar?: ReactNode;
   /** App screens: the profile menu, kept at the top-right corner of the window. */
@@ -35,12 +38,16 @@ export function Canvas({
   const [box, setBox] = useState<{ s: number; vw: number } | null>(null);
 
   useIsoLayoutEffect(() => {
-    const fit = () =>
-      setBox({ s: Math.min(window.innerWidth / W, window.innerHeight / H), vw: window.innerWidth });
+    const fit = () => {
+      const vw = window.innerWidth;
+      // Narrow screens (when allowed): fit the width and let the page scroll, so text stays readable.
+      const narrow = !!layout.scrollWhenNarrow && vw < 1024;
+      setBox({ s: narrow ? vw / W : Math.min(vw / W, window.innerHeight / (layout.h ?? H)), vw });
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, []);
+  }, [layout.h, layout.scrollWhenNarrow]);
 
   const s = box?.s ?? 1;
   const vw = box?.vw ?? W;
@@ -61,29 +68,37 @@ export function Canvas({
   }
 
   // App screens: rail (design x 0–290) flush left; content (design x 290–1440) centred in the rest.
-  const RAIL = 290;
-  const PROFILE = 250;
+  const FH = layout.h ?? H;
+  const RAIL = layout.rail ?? 290;
+  const PROFILE = layout.profileW ?? 250;
+  const PH = layout.profileH ?? 96;
   const free = vw - RAIL * s - (W - RAIL) * s;
   const shift = Math.max(0, free / 2); // extra space split evenly left/right of the content
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#edf2fc]" style={hidden}>
-      <div className="absolute left-0 top-0 bottom-0 bg-white border-r border-[#e3e9f3]" style={{ width: RAIL * s }} />
-      <div className="absolute top-0" style={{ left: shift, width: W * s, height: H * s }}>
-        <div data-frame={name} className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: H, transform: `scale(${s})` }}>
+    <main
+      className={`fixed inset-0 ${layout.scrollWhenNarrow && vw < 1024 ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"}`}
+      style={{ ...hidden, background: layout.bg ?? "#edf2fc" }}
+    >
+      <div
+        className="absolute left-0 top-0 border-r"
+        style={{ width: RAIL * s, minHeight: "100%", height: FH * s, background: layout.railBg ?? "#ffffff", borderColor: layout.railBorder ?? "#e3e9f3" }}
+      />
+      <div className="absolute top-0" style={{ left: shift, width: W * s, height: FH * s }}>
+        <div data-frame={name} className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: FH, transform: `scale(${s})` }}>
           {children}
         </div>
       </div>
       {profile && (
         // Design x 1190–1440 (profile block + its 36px right margin), pinned to the window's right edge
-        <div className="absolute right-0 top-0 overflow-hidden" style={{ width: PROFILE * s, height: 96 * s }}>
-          <div className="absolute top-0 origin-top-left" style={{ left: -(W - PROFILE) * s, width: W, height: 96, transform: `scale(${s})` }}>
+        <div className="absolute right-0 top-0 pointer-events-none z-20" style={{ width: PROFILE * s, height: PH * s }}>
+          <div className="absolute top-0 origin-top-left pointer-events-none" style={{ left: -(W - PROFILE) * s, width: W, height: PH, transform: `scale(${s})` }}>
             {profile}
           </div>
         </div>
       )}
       {sidebar && (
-        <div className="absolute left-0 top-0 overflow-hidden" style={{ width: RAIL * s, height: H * s }}>
-          <div className="absolute left-0 top-0 origin-top-left" style={{ width: RAIL, height: H, transform: `scale(${s})` }}>
+        <div className="absolute left-0 top-0 overflow-hidden" style={{ width: RAIL * s, height: FH * s }}>
+          <div className="absolute left-0 top-0 origin-top-left" style={{ width: RAIL, height: FH, transform: `scale(${s})` }}>
             {sidebar}
           </div>
         </div>

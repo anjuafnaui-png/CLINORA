@@ -52,7 +52,7 @@ export default function InsightStep() {
       footer={
         <FooterRow
           left={<TextButton onClick={() => router.push("/onboarding/connect")}>Back</TextButton>}
-          right={<PrimaryButton bg="#1d242f" onClick={() => flash("The dashboard is coming soon.")}>Go to Dashboard</PrimaryButton>}
+          right={<PrimaryButton bg="#1d242f" onClick={() => router.push("/dashboard")}>Go to Dashboard</PrimaryButton>}
         />
       }
     >
