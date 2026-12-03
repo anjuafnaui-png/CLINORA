@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Canvas, useProfile } from "@/components/exact/frame";
+import { useProfile } from "@/components/exact/frame";
+import { DashShell } from "@/components/dashboard/shell";
 import { DashSidebar } from "@/components/dashboard/sidebar";
 import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
 import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors } from "@/components/dashboard/panels";
@@ -64,11 +65,15 @@ export default function DashboardPage() {
   const pickPeriod = (p: string) => setPeriod(p as Period);
 
   return (
-    <Canvas
-      name="dashboard"
-      layout={{ h: 1008, rail: 240, profileW: 310, profileH: 84, bg: "#f5f9fd", railBg: "#fcfdfe", railBorder: "#eaf0f7", scrollWhenNarrow: true }}
+    <>
+    <DashShell
       sidebar={<DashSidebar onSoon={soon} />}
-      profile={<DashProfile onSoon={soon} />}
+      nav={
+        <>
+          <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} />
+          <DashProfile onSoon={soon} />
+        </>
+      }
     >
       <div className="relative size-full bg-[#f5f9fd]">
         {/* Hero photo behind the welcome header (node 25:28) */}
@@ -78,8 +83,6 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] left-[calc(50%+70px)] top-[68px] w-[626px]" />
-
-        <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} />
 
         {/* Welcome (node 25:163) — personalised */}
         <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
@@ -98,8 +101,11 @@ export default function DashboardPage() {
         <AiEngine dept={dept} stats={engine(dept, waitFactor)} records={records} />
         <AiRecommendation key={dept} recs={recsFor(dept)} applied={applied} onApply={apply} updatedAt={updatedAt} now={now} />
 
-        <Toast text={toast} />
       </div>
-    </Canvas>
+    </DashShell>
+    <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none">
+      <Toast text={toast} />
+    </div>
+    </>
   );
 }
