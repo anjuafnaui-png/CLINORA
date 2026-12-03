@@ -2,95 +2,76 @@
 
 import { useState } from "react";
 import { DIcon, DImg, Menu, dash, useOutside } from "./ui";
+import { ALL, DEPTS, MONTHS, chart, topDoctors, type EngineStats, type Kpis, type Metric, type Period, type Rec } from "./data";
 
 /* ---------- KPI cards (Figma 25:168 / 25:408 / 25:648 / 25:888) ---------- */
 
-type Kpi = { title: string; iconBg: string; icon: string; delta: string; badgeW?: number; vsLeft: number; valueBoxLeft: number; valueBoxW: number; valueLeft: number; value: string; chart: string };
+type KpiDef = { key: "revenue" | "consults" | "util" | "nps"; title: string; iconBg: string; icon: string; vsLeft: number; chart: string };
 
-const KPIS: Kpi[] = [
-  { title: "Total OPD Revenue", iconBg: "#e2fbee", icon: "7f6b0.svg", delta: "+11%", vsLeft: 61, valueBoxLeft: 134, valueBoxW: 109, valueLeft: 37, value: "₹62.6L", chart: "chart-revenue.svg" },
-  { title: "Total Consultations", iconBg: "#e5f0ff", icon: "ba9b6.svg", delta: "+9%", vsLeft: 61, valueBoxLeft: 134, valueBoxW: 109, valueLeft: 54, value: "1,284", chart: "chart-consult.svg" },
-  { title: "Slot Utilization", iconBg: "#fff6db", icon: "bd802.svg", delta: "+3%", badgeW: 52, vsLeft: 60, valueBoxLeft: 133, valueBoxW: 110, valueLeft: 65, value: "87%", chart: "chart-slot.svg" },
-  { title: "Patient NPS", iconBg: "#e5f0ff", icon: "694a1.svg", delta: "+4%", vsLeft: 61, valueBoxLeft: 134, valueBoxW: 109, valueLeft: 82, value: "72", chart: "chart-nps.svg" },
+const KPIS: KpiDef[] = [
+  { key: "revenue", title: "Total OPD Revenue", iconBg: "#e2fbee", icon: "7f6b0.svg", vsLeft: 61, chart: "chart-revenue.svg" },
+  { key: "consults", title: "Total Consultations", iconBg: "#e5f0ff", icon: "ba9b6.svg", vsLeft: 61, chart: "chart-consult.svg" },
+  { key: "util", title: "Slot Utilization", iconBg: "#fff6db", icon: "bd802.svg", vsLeft: 60, chart: "chart-slot.svg" },
+  { key: "nps", title: "Patient NPS", iconBg: "#e5f0ff", icon: "694a1.svg", vsLeft: 61, chart: "chart-nps.svg" },
 ];
 
-export function KpiRow() {
+export function KpiRow({ data, period }: { data: Kpis; period: string }) {
+  const vs = period === "Today" ? "vs yesterday" : period === "This Week" ? "vs last week" : period === "This Quarter" ? "vs last quarter" : period === "This Year" ? "vs last year" : "vs last month";
   return (
     <div className="absolute left-[264px] top-[205px] h-[196px] w-[1152px]">
-      {KPIS.map((k, i) => (
-        <div
-          key={k.title}
-          className="absolute h-[198px] w-[279px] top-0 bg-gradient-to-b from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] border border-solid border-[#eaf1f9] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)]"
-          style={{ left: i * 295 }}
-        >
-          <div className="absolute overflow-clip rounded-[8px] size-[40px] left-[18px] top-[18px]" style={{ background: k.iconBg }}>
-            <DImg src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
-          </div>
-          <p className="absolute font-medium leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[14px] top-[66px] m-0">{k.title}</p>
-          <div className="absolute h-[30px] left-[18px] overflow-clip right-[18px] top-[92px]">
-            <div className="absolute bg-[#e2fbee] flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[3.5px]" style={{ width: k.badgeW }}>
-              <DIcon src="bd158.svg" size={10} />
-              <span className="font-semibold leading-[1.25] text-[#15c977] text-[12px] whitespace-nowrap">{k.delta}</span>
+      {KPIS.map((k, i) => {
+        const d = data.d[k.key];
+        const up = d >= 0;
+        return (
+          <div
+            key={k.title}
+            className="absolute h-[198px] w-[279px] top-0 bg-gradient-to-b from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] border border-solid border-[#eaf1f9] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)]"
+            style={{ left: i * 295 }}
+          >
+            <div className="absolute overflow-clip rounded-[8px] size-[40px] left-[18px] top-[18px]" style={{ background: k.iconBg }}>
+              <DImg src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
             </div>
-            <p className="absolute font-medium leading-[1.25] text-[#7b8ba5] text-[11px] top-[8px] whitespace-nowrap m-0" style={{ left: k.vsLeft }}>
-              vs last month
-            </p>
-            <div className="absolute h-[30px] overflow-clip top-0" style={{ left: k.valueBoxLeft, width: k.valueBoxW }}>
-              <p className="absolute font-bold leading-[1.25] text-[#101727] text-[24px] top-0 whitespace-nowrap m-0" style={{ left: k.valueLeft }}>
-                {k.value}
+            <p className="absolute font-medium leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[14px] top-[66px] m-0">{k.title}</p>
+            <div className="absolute h-[30px] left-[18px] overflow-clip right-[18px] top-[92px]">
+              <div className={`absolute flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[3.5px] ${up ? "bg-[#e2fbee]" : "bg-[#ffecee]"}`}>
+                <DIcon src="bd158.svg" size={10} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
+                <span className={`font-semibold leading-[1.25] text-[12px] whitespace-nowrap ${up ? "text-[#15c977]" : "text-[#ff313b]"}`}>
+                  {up ? "+" : "−"}
+                  {Math.abs(d)}%
+                </span>
+              </div>
+              <p className="absolute font-medium leading-[1.25] text-[#7b8ba5] text-[11px] top-[8px] whitespace-nowrap m-0" style={{ left: k.vsLeft }}>
+                {vs}
+              </p>
+              <p key={data[k.key]} className="absolute right-0 font-bold leading-[1.25] text-[#101727] text-[24px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
+                {data[k.key]}
               </p>
             </div>
+            <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[130px] h-[48px] w-[241px]" />
           </div>
-          <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[130px] h-[48px] w-[241px]" />
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
 /* ---------- Department revenue (Figma 25:1129) ---------- */
 
-export const DEPTS = ["Cardiology", "Orthopedics", "Pediatrics", "Neurology", "Gynecology", "ENT", "Dermatology"];
-
-type Series = { axis: string[]; labels: string[]; heights: number[]; top: number };
-
-// Revenue: values and bar heights exactly as in Figma. Other tabs: sample data drawn on the same scale.
-const scaled = (vals: number[], max: number) => vals.map((v) => (v / max) * 152);
-const SERIES: Record<string, Series> = {
-  Revenue: {
-    axis: ["₹14.0L", "₹10.5L", "₹7.0L", "₹3.5L", "₹0"],
-    labels: ["₹8.2L", "₹10.1L", "₹9.4L", "₹13.8L", "₹8.9L", "₹7.6L", "₹8.1L"],
-    heights: [86.686, 106.771, 99.371, 145.886, 94.086, 80.343, 85.629],
-    top: 3,
-  },
-  Consultations: {
-    axis: ["320", "240", "160", "80", "0"],
-    labels: ["182", "236", "208", "305", "197", "168", "179"],
-    heights: scaled([182, 236, 208, 305, 197, 168, 179], 320),
-    top: 3,
-  },
-  Utilization: {
-    axis: ["100%", "75%", "50%", "25%", "0%"],
-    labels: ["72%", "78%", "74%", "91%", "76%", "68%", "70%"],
-    heights: scaled([72, 78, 74, 91, 76, 68, 70], 100),
-    top: 3,
-  },
-};
-const MONTHS = ["Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"];
-const TABS: { id: keyof typeof SERIES; left: number; width?: number }[] = [
+const TABS: { id: Metric; left: number; width?: number }[] = [
   { id: "Revenue", left: 0 },
   { id: "Consultations", left: 62, width: 84 },
   { id: "Utilization", left: 146, width: 68 },
 ];
 
-export function DepartmentRevenue({ dept }: { dept: string }) {
-  const [tab, setTab] = useState<keyof typeof SERIES>("Revenue");
-  const [month, setMonth] = useState("Oct 2026");
+export function DepartmentRevenue({ dept, setDept, period }: { dept: string; setDept: (d: string) => void; period: Period }) {
+  const [tab, setTab] = useState<Metric>("Revenue");
+  const [month, setMonth] = useState<string>("Oct 2026");
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
-  const s = SERIES[tab];
-  const top = s.heights.indexOf(Math.max(...s.heights));
-  const hi = dept !== "All Departments" ? DEPTS.indexOf(dept) : top;
+  const s = chart(tab, period, month);
+  const sel = DEPTS.indexOf(dept as (typeof DEPTS)[number]); // -1 until the user picks a department
+  const best = s.values.indexOf(Math.max(...s.values));
+  const worst = s.values.indexOf(Math.min(...s.values));
 
   return (
     <div className="absolute left-[264px] top-[417px] h-[312px] w-[736px] bg-white border border-solid border-[#eaf0f7] overflow-clip rounded-[16px]">
@@ -101,6 +82,7 @@ export function DepartmentRevenue({ dept }: { dept: string }) {
         <div className="absolute h-[42px] leading-[1.25] left-[52px] top-0 w-[303px] whitespace-nowrap">
           <p className="absolute font-bold left-0 text-[#101727] text-[19px] top-0 m-0">Department Revenue</p>
           <p className="absolute font-medium left-0 text-[#7b8ba5] text-[13px] top-[26px] m-0">
+            {sel >= 0 ? `${DEPTS[sel]} · ` : ""}
             {tab === "Revenue" ? "Revenue by department" : tab === "Consultations" ? "Consultations by department" : "Utilization by department"}
           </p>
         </div>
@@ -135,7 +117,7 @@ export function DepartmentRevenue({ dept }: { dept: string }) {
           </button>
           {open && (
             <Menu
-              items={MONTHS}
+              items={[...MONTHS]}
               value={month}
               onPick={(v) => {
                 setMonth(v);
@@ -148,7 +130,6 @@ export function DepartmentRevenue({ dept }: { dept: string }) {
       </div>
 
       <div className="absolute h-[220px] left-[15px] overflow-clip top-[77px] w-[704px]">
-        {/* gridlines + axis labels */}
         {[28, 66, 104, 142, 180].map((y, i) => (
           <div key={y} className="absolute h-[14px] left-0 w-[704px]" style={{ top: y }}>
             <div className={`absolute h-0 left-[48px] top-0 w-[656px] ${i < 4 ? "opacity-70" : ""}`}>
@@ -163,25 +144,34 @@ export function DepartmentRevenue({ dept }: { dept: string }) {
 
         {DEPTS.map((d, i) => {
           const h = s.heights[i];
-          const on = i === hi;
+          const on = i === sel;
+          const tip = i === best ? "Highest" : i === worst ? "Lowest" : "";
           return (
-            <div key={d} className="absolute h-[208px] top-0 w-[86px] group" style={{ left: 52 + 92 * i }}>
-              <div
+            <button
+              key={d}
+              type="button"
+              aria-pressed={on}
+              title={`${d}: ${s.labels[i]}${tip ? ` · ${tip}` : ""}`}
+              onClick={() => setDept(on ? ALL : d)}
+              className="absolute h-[208px] top-0 w-[86px] group border-0 bg-transparent p-0 cursor-pointer"
+              style={{ left: 52 + 92 * i }}
+            >
+              <span
                 className={`absolute left-[16px] w-[56px] rounded-tl-[6px] rounded-tr-[6px] bg-gradient-to-b transition-all duration-500 ${
-                  on ? "from-[#88e6b1] to-[#25cc79]" : "from-[#dfecfb] to-[#d1e3f9] group-hover:from-[#cfe2fa] group-hover:to-[#bdd6f6]"
+                  on ? "from-[#88e6b1] to-[#25cc79]" : sel >= 0 ? "from-[#dfecfb] to-[#d1e3f9] opacity-70 group-hover:opacity-100" : "from-[#dfecfb] to-[#d1e3f9] group-hover:from-[#cfe2fa] group-hover:to-[#bdd6f6]"
                 }`}
                 style={{ height: h, top: 180 - h }}
               />
-              <p
-                className={`-translate-x-1/2 absolute font-semibold leading-[normal] left-[43px] text-[12px] text-center w-[86px] m-0 transition-all duration-500 ${on ? "text-[#15c977]" : "text-[#52637d]"}`}
+              <span
+                className={`-translate-x-1/2 absolute font-semibold leading-[normal] left-[43px] text-[12px] text-center w-[86px] transition-all duration-500 ${on ? "text-[#15c977]" : "text-[#52637d]"}`}
                 style={{ top: 180 - h - 22 }}
               >
                 {s.labels[i]}
-              </p>
-              <p className={`-translate-x-1/2 absolute font-normal leading-[normal] left-[43px] text-[10px] text-center top-[192px] w-[86px] m-0 ${on ? "text-[#2acd7c]" : "text-[#52637d]"}`}>
+              </span>
+              <span className={`-translate-x-1/2 absolute font-normal leading-[normal] left-[43px] text-[10px] text-center top-[192px] w-[86px] ${on ? "text-[#2acd7c]" : "text-[#52637d]"}`}>
                 {d}
-              </p>
-            </div>
+              </span>
+            </button>
           );
         })}
       </div>
@@ -189,20 +179,17 @@ export function DepartmentRevenue({ dept }: { dept: string }) {
   );
 }
 
-/* ---------- Top doctors (Figma 25:1192) ---------- */
+/* ---------- Top doctors (Figma 25:1192) — follows the selected department ---------- */
 
-const DOCTORS = [
-  { name: "Dr. Arun Kumar", img: "3619f.png", rev: "₹3.8L", cons: "87", util: 76, color: "#15c977" },
-  { name: "Dr. Meera Iyer", img: "43c1b.png", rev: "₹2.9L", cons: "64", util: 68, color: "#4296ff" },
-  { name: "Dr. Rohan Mehta", img: "87137.png", rev: "₹2.4L", cons: "52", util: 62, color: "#ffc915" },
-];
+const UTIL_COLORS = ["#15c977", "#4296ff", "#ffc915"];
 
-export function TopDoctors({ query, onSoon }: { query: string; onSoon: (w: string) => void }) {
+export function TopDoctors({ dept, period, query, onSoon }: { dept: string; period: Period; query: string; onSoon: (w: string) => void }) {
   const q = query.trim().toLowerCase();
+  const list = topDoctors(dept, period);
   return (
     <div className="absolute left-[1016px] top-[417px] h-[312px] w-[400px] bg-white border border-solid border-[#eaf0f7] overflow-clip rounded-[16px]">
       <div className="absolute flex h-[36px] items-center justify-between left-[15px] top-[15px] w-[368px]">
-        <p className="font-bold leading-[1.25] text-[#101727] text-[18px] whitespace-nowrap m-0">Top Doctors — Neurology</p>
+        <p className="font-bold leading-[1.25] text-[#101727] text-[18px] whitespace-nowrap m-0">Top Doctors — {dept === ALL ? "All Departments" : dept}</p>
         <button
           type="button"
           aria-label="View all doctors"
@@ -218,9 +205,9 @@ export function TopDoctors({ query, onSoon }: { query: string; onSoon: (w: strin
         <p className="absolute left-[229px] top-[5.5px] m-0">Consultations</p>
         <p className="absolute left-[304px] top-[5.5px] m-0">Utilization</p>
       </div>
-      <div className="absolute h-[192px] left-[15px] overflow-clip top-[99px] w-[368px]">
-        {DOCTORS.map((d, i) => {
-          const dim = q && !d.name.toLowerCase().includes(q) && !"neurology".includes(q);
+      <div key={dept + period} className="absolute h-[192px] left-[15px] overflow-clip top-[99px] w-[368px] animate-[fadein_350ms_ease-out]">
+        {list.map((d, i) => {
+          const dim = q && !d.name.toLowerCase().includes(q) && !d.dept.toLowerCase().includes(q);
           return (
             <div key={d.name} className={`absolute border-t border-solid border-[#eaf0f7] h-[64px] left-0 w-[368px] transition-opacity ${dim ? "opacity-30" : ""}`} style={{ top: i * 64 }}>
               <p className="absolute font-semibold leading-[1.25] left-0 text-[#101727] text-[11px] top-[24px] m-0">{i + 1}</p>
@@ -228,15 +215,15 @@ export function TopDoctors({ query, onSoon }: { query: string; onSoon: (w: strin
                 <img alt="" src={dash(d.img)} className="absolute left-0 top-0 size-[32px]" />
                 <div className="absolute h-[30px] leading-[1.25] left-[40px] top-px w-[104px] whitespace-nowrap">
                   <p className="absolute font-bold left-0 text-[#101727] text-[10.5px] top-0 m-0">{d.name}</p>
-                  <p className="absolute font-medium left-0 text-[#7b8ba5] text-[10px] top-[17px] m-0">Neurology</p>
+                  <p className="absolute font-medium left-0 text-[#7b8ba5] text-[10px] top-[17px] m-0">{d.dept}</p>
                 </div>
               </div>
-              <p className="absolute font-semibold leading-[1.25] left-[164px] text-[#101727] text-[11px] top-[24px] m-0">{d.rev}</p>
-              <p className="absolute font-medium leading-[1.25] left-[229px] text-[#101727] text-[11px] top-[24px] m-0">{d.cons}</p>
+              <p className="absolute font-semibold leading-[1.25] left-[164px] text-[#101727] text-[11px] top-[24px] m-0">{d.revLabel}</p>
+              <p className="absolute font-medium leading-[1.25] left-[229px] text-[#101727] text-[11px] top-[24px] m-0">{d.consLabel}</p>
               <div className="absolute h-[26px] left-[304px] top-[18px] w-[64px]">
                 <p className="absolute font-semibold leading-[1.25] left-0 text-[#101727] text-[11px] top-0 m-0">{d.util}%</p>
                 <div className="absolute bg-[#edf2f8] h-[6px] left-0 overflow-clip rounded-[100px] top-[20px] w-[64px]">
-                  <div className="absolute h-[6px] left-0 rounded-[100px] top-0" style={{ width: (d.util / 100) * 64, background: d.color }} />
+                  <div className="absolute h-[6px] left-0 rounded-[100px] top-0 transition-[width] duration-500" style={{ width: (d.util / 100) * 64, background: UTIL_COLORS[i] }} />
                 </div>
               </div>
             </div>
@@ -249,18 +236,18 @@ export function TopDoctors({ query, onSoon }: { query: string; onSoon: (w: strin
 
 /* ---------- Clinora AI engine (Figma 25:1242) ---------- */
 
-function StatBars() {
+function StatBars({ filled = 7 }: { filled?: number }) {
   const ys = [29, 25.5, 22, 18.5, 15, 11.5, 8, 4.5, 1];
   return (
     <div className="absolute left-0 top-0 size-[32px] overflow-clip">
       {ys.map((y, i) => (
-        <div key={y} className="absolute h-[1.2px] left-[2px] w-[28px]" style={{ top: y, background: i < 7 ? "#263247" : "#bbc4d1" }} />
+        <div key={y} className="absolute h-[1.2px] left-[2px] w-[28px]" style={{ top: y, background: i < filled ? "#263247" : "#bbc4d1", transition: "background 400ms" }} />
       ))}
     </div>
   );
 }
 
-export function AiEngine() {
+export function AiEngine({ dept, stats, records }: { dept: string; stats: EngineStats; records: number }) {
   return (
     <div className="absolute left-[264px] top-[745px] h-[212px] w-[736px] bg-white border border-solid border-[#eaf0f7] overflow-clip rounded-[16px]">
       <div className="absolute left-[16px] top-[12px] h-[40px] w-[704px]">
@@ -272,30 +259,32 @@ export function AiEngine() {
           <DImg src="aa201.svg" className="left-[12px] size-[10px] top-[8px] animate-pulse" />
           <p className="absolute font-semibold leading-[1.25] left-[28px] text-[#00af64] text-[11px] top-[6px] whitespace-nowrap m-0">Live analysis</p>
         </div>
-        <div className="absolute h-[14px] left-[333px] top-[13px] w-[371px]">
-          <DImg src="8e897.svg" className="left-[205px] size-[7px] top-[3.5px]" />
-          <p className="absolute font-medium leading-[1.25] left-[218px] text-[#7b8ba5] text-[11px] top-0 whitespace-nowrap m-0">Analyzed 120K+ patient records</p>
+        <div className="absolute h-[14px] right-0 top-[13px] flex items-center gap-[6px]">
+          <DIcon src="8e897.svg" size={7} />
+          <p className="font-medium leading-[1.25] text-[#7b8ba5] text-[11px] whitespace-nowrap m-0">
+            Analyzed {records.toLocaleString("en-IN")} patient records{dept !== ALL ? ` · ${dept}` : ""}
+          </p>
         </div>
       </div>
       <div className="absolute left-[16px] top-[56px] h-[136px] w-[704px]">
-        <img alt="" src={dash("neural.svg")} className="absolute left-0 top-[2px] h-[132px] w-[228px]" />
+        <img alt="" src={dash("neural.svg")} className="absolute left-0 top-[2px] h-[132px] w-[228px] animate-[neural_4s_ease-in-out_infinite]" />
         <div className="absolute bg-[#dce8f5] h-[64px] left-[248px] top-[36px] w-px" />
         <div className="absolute left-[269px] top-[42px] h-[52px] w-[197px]">
-          <StatBars />
+          <StatBars filled={Math.floor((stats.occupancy / 100) * 9)} />
           <div className="absolute h-[52px] left-[44px] top-0 w-[153px]">
-            <p className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0">87%</p>
-            <div className="absolute h-[15px] left-0 top-[37px] w-[137px]">
+            <p key={stats.occupancy} className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.occupancy}%</p>
+            <div className="absolute h-[15px] left-0 top-[37px] w-[153px]">
               <p className="absolute font-medium leading-[1.25] left-0 text-[#7b8ba5] text-[12px] top-0 whitespace-nowrap m-0">Bed Occupancy</p>
               <div className="absolute bg-[#dce8f5] h-[12px] left-[92px] top-0 w-px" />
-              <p className="absolute font-medium leading-[1.25] left-[101px] text-[#7b8ba5] text-[11px] top-0 whitespace-nowrap m-0">42 Free</p>
+              <p className="absolute font-medium leading-[1.25] left-[101px] text-[#7b8ba5] text-[11px] top-0 whitespace-nowrap m-0">{stats.free} Free</p>
             </div>
           </div>
         </div>
         <div className="absolute bg-[#dce8f5] h-[64px] left-[486px] top-[36px] w-px" />
         <div className="absolute left-[507px] top-[42px] h-[52px] w-[197px]">
-          <StatBars />
+          <StatBars filled={Math.max(1, Math.min(9, Math.round((stats.wait / 31) * 9)))} />
           <div className="absolute h-[52px] left-[44px] top-0 w-[153px]">
-            <p className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0">24 min</p>
+            <p key={stats.wait} className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.wait} min</p>
             <p className="absolute font-medium leading-[1.25] left-0 text-[#7b8ba5] text-[12px] top-[37px] whitespace-nowrap m-0">Avg. Wait Time</p>
           </div>
         </div>
@@ -304,62 +293,92 @@ export function AiEngine() {
   );
 }
 
-/* ---------- AI recommendation (Figma 25:2880) ---------- */
+/* ---------- AI recommendation (Figma 25:2880) — actionable, follows the selected department ---------- */
 
-export function AiRecommendation({ onSoon, onApplied }: { onSoon: (w: string) => void; onApplied: () => void }) {
-  const [applied, setApplied] = useState(false);
+function ago(ms: number) {
+  const m = Math.floor(ms / 60000);
+  return m <= 0 ? "just now" : m === 1 ? "1 min ago" : `${m} min ago`;
+}
+
+export function AiRecommendation({
+  recs,
+  applied,
+  onApply,
+  updatedAt,
+  now,
+}: {
+  recs: Rec[];
+  applied: Record<string, number>;
+  onApply: (r: Rec) => void;
+  updatedAt: number;
+  now: number;
+}) {
+  const [idx, setIdx] = useState(0);
+  const i = recs.length ? idx % recs.length : 0;
+  const r = recs[i];
+  const done = r ? applied[r.id] : undefined;
+  const total = recs.length;
+  const pending = recs.filter((x) => !applied[x.id]).length;
+
   return (
     <div className="absolute left-[1016px] top-[745px] h-[212px] w-[400px] bg-gradient-to-b from-[#f7faff] via-[#eaf3ff] via-[65%] to-[#f5faff] border border-solid border-white overflow-clip rounded-[16px]">
       <div className="absolute h-[36px] left-[19px] top-[19px] w-[360px]">
         <DImg src="c7f83.svg" className="left-0 size-[24px] top-[6px]" />
         <p className="absolute font-semibold leading-[1.25] left-[40px] text-[#101727] text-[17px] top-[7.5px] whitespace-nowrap m-0">AI Recommendation</p>
+        {total > 1 && (
+          <p className="absolute font-medium leading-[1.25] right-[46px] text-[#7b8ba5] text-[11px] top-[11px] whitespace-nowrap m-0">
+            {i + 1} of {total} · {pending} open
+          </p>
+        )}
         <button
           type="button"
-          aria-label="View all recommendations"
-          onClick={() => onSoon("AI Insights")}
-          className="absolute bg-white border border-solid border-[#eaf0f7] left-[324px] rounded-[100px] size-[36px] top-0 p-0 cursor-pointer hover:bg-[#f5f7fa]"
+          aria-label="Next recommendation"
+          disabled={total < 2}
+          onClick={() => setIdx((v) => v + 1)}
+          className="absolute bg-white border border-solid border-[#eaf0f7] left-[324px] rounded-[100px] size-[36px] top-0 p-0 cursor-pointer hover:bg-[#f5f7fa] disabled:cursor-default disabled:opacity-60"
         >
           <DImg src="32d08.svg" className="left-[9px] size-[16px] top-[9px]" />
         </button>
       </div>
-      <div className="absolute h-[48px] left-[19px] top-[71px] w-[280px]">
-        <DImg src="bfc79.svg" className="h-[48px] left-0 top-0 w-[44px]" />
-        <p className="absolute font-medium leading-[1.4] left-[56px] text-[#101727] text-[13px] top-[6px] w-[224px] m-0">
-          Reallocate 2 neurologists to reduce patient wait time in OPD.
-        </p>
-      </div>
-      <button
-        type="button"
-        disabled={applied}
-        onClick={() => {
-          setApplied(true);
-          onApplied();
-        }}
-        className="absolute bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] h-[36px] left-[307px] rounded-[10px] top-[77px] w-[72px] border-0 p-0 cursor-pointer hover:brightness-105 disabled:cursor-default"
-      >
-        <span className="font-semibold leading-[1.25] text-[13px] text-white">{applied ? "Applied" : "Apply"}</span>
-      </button>
-      <div className="absolute h-0 left-[19px] top-[141px] w-[360px]">
-        <div className="absolute inset-[-1px_0_0_0]">
-          <img alt="" className="block max-w-none size-full" src={dash("ce8ee.svg")} />
-        </div>
-      </div>
-      <DImg src="6b837.svg" className="left-[19px] size-[24px] top-[158px]" />
-      <p className="absolute font-medium leading-[1.25] left-[46px] text-[#7b8ba5] text-[11px] top-[155px] w-[224px] m-0">Estimated Impact</p>
-      <DImg src="35c46.svg" className="left-[47px] size-[10px] top-[178.5px]" />
-      <p className="absolute font-semibold leading-[1.25] left-[61px] text-[#15c977] text-[12px] top-[176px] whitespace-nowrap m-0">18% lower waiting time</p>
-      <div className="-translate-x-1/2 absolute flex h-[46px] items-center justify-center left-[calc(50%+21px)] top-[153px] w-0">
-        <div className="flex-none rotate-90">
-          <div className="h-0 relative w-[46px]">
+      {r && (
+        <div key={r.id} className="animate-[fadein_350ms_ease-out]">
+          <div className="absolute h-[48px] left-[19px] top-[71px] w-[280px]">
+            <DImg src="bfc79.svg" className="h-[48px] left-0 top-0 w-[44px]" />
+            <p className="absolute font-medium leading-[1.4] left-[56px] text-[#101727] text-[13px] top-[6px] w-[224px] m-0">{done ? `${r.done}.` : r.text}</p>
+          </div>
+          <button
+            type="button"
+            disabled={!!done}
+            onClick={() => onApply(r)}
+            className={`absolute h-[36px] left-[307px] rounded-[10px] top-[77px] w-[72px] border-0 p-0 cursor-pointer disabled:cursor-default ${
+              done ? "bg-[#e2fbee]" : "bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] hover:brightness-105"
+            }`}
+          >
+            <span className={`font-semibold leading-[1.25] text-[13px] ${done ? "text-[#00af64]" : "text-white"}`}>{done ? "Applied" : "Apply"}</span>
+          </button>
+          <div className="absolute h-0 left-[19px] top-[141px] w-[360px]">
             <div className="absolute inset-[-1px_0_0_0]">
-              <img alt="" className="block max-w-none size-full" src={dash("ec8d4.svg")} />
+              <img alt="" className="block max-w-none size-full" src={dash("ce8ee.svg")} />
             </div>
           </div>
+          <DImg src="6b837.svg" className="left-[19px] size-[24px] top-[158px]" />
+          <p className="absolute font-medium leading-[1.25] left-[46px] text-[#7b8ba5] text-[11px] top-[155px] w-[224px] m-0">{done ? "Tracking impact" : "Estimated Impact"}</p>
+          <DImg src="35c46.svg" className="left-[47px] size-[10px] top-[178.5px]" />
+          <p className="absolute font-semibold leading-[1.25] left-[61px] text-[#15c977] text-[12px] top-[176px] whitespace-nowrap m-0">{r.impact}</p>
+          <div className="-translate-x-1/2 absolute flex h-[46px] items-center justify-center left-[calc(50%+21px)] top-[153px] w-0">
+            <div className="flex-none rotate-90">
+              <div className="h-0 relative w-[46px]">
+                <div className="absolute inset-[-1px_0_0_0]">
+                  <img alt="" className="block max-w-none size-full" src={dash("ec8d4.svg")} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <DImg src="03494.svg" className="left-[276px] size-[18px] top-[162px]" />
+          <p className="absolute font-medium leading-[1.25] left-[300px] text-[#7b8ba5] text-[11px] top-[155px] w-[224px] m-0">{done ? "Applied" : "Updated"}</p>
+          <p className="absolute font-semibold leading-[1.25] left-[300px] text-[#101727] text-[12px] top-[175px] whitespace-nowrap m-0">{ago(now - (done ?? updatedAt))}</p>
         </div>
-      </div>
-      <DImg src="03494.svg" className="left-[276px] size-[18px] top-[162px]" />
-      <p className="absolute font-medium leading-[1.25] left-[300px] text-[#7b8ba5] text-[11px] top-[155px] w-[224px] m-0">Updated</p>
-      <p className="absolute font-semibold leading-[1.25] left-[300px] text-[#101727] text-[12px] top-[175px] whitespace-nowrap m-0">{applied ? "just now" : "2 min ago"}</p>
+      )}
     </div>
   );
 }

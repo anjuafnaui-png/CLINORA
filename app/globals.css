@@ -113,3 +113,12 @@ button:disabled {
 .dash-input::-webkit-search-cancel-button {
   cursor: pointer;
 }
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes neural {
+  0%, 100% { opacity: 1; filter: none; }
+  50% { opacity: 0.82; filter: drop-shadow(0 0 3px rgba(66, 150, 255, 0.35)); }
+}

@@ -1,29 +1,67 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Canvas, useProfile } from "@/components/exact/frame";
 import { DashSidebar } from "@/components/dashboard/sidebar";
 import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
 import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors } from "@/components/dashboard/panels";
 import { Toast, useToast } from "@/components/dashboard/ui";
+import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
+
+const APPLIED_KEY = "clinora-applied-recs";
+
+function readApplied(): Record<string, number> {
+  try {
+    return JSON.parse(window.localStorage.getItem(APPLIED_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
 
 /* Figma: CLINORA › dashboard › "Dashboard" (node 25:27), 1440×1008 */
 export default function DashboardPage() {
   const profile = useProfile();
   const [toast, showToast] = useToast();
   const [query, setQuery] = useState("");
-  const [period, setPeriod] = useState("This Month");
-  const [dept, setDept] = useState("All Departments");
+  const [period, setPeriod] = useState<Period>("This Month");
+  const [dept, setDept] = useState<string>(ALL); // nothing selected until the user picks a department
   const [today, setToday] = useState("Thursday, 13 Aug 2026");
+  const [applied, setApplied] = useState<Record<string, number>>({});
+  const [records, setRecords] = useState(120_482);
+  const [now, setNow] = useState(() => Date.now());
+  const [updatedAt] = useState(() => Date.now() - 2 * 60_000);
 
   useEffect(() => {
     const d = new Date();
-    setToday(
-      `${d.toLocaleDateString("en-GB", { weekday: "long" })}, ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "short" })} ${d.getFullYear()}`,
-    );
+    setToday(`${d.toLocaleDateString("en-GB", { weekday: "long" })}, ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "short" })} ${d.getFullYear()}`);
+    setApplied(readApplied());
+    // Live analysis: records keep streaming in; "updated" times keep ticking
+    const t = window.setInterval(() => {
+      setRecords((r) => r + 3 + Math.floor(Math.random() * 9));
+      setNow(Date.now());
+    }, 2500);
+    return () => window.clearInterval(t);
   }, []);
 
+  const waitFactor = useMemo(() => {
+    const f: Record<string, number> = {};
+    for (const r of recsFor(ALL)) if (applied[r.id] && r.waitFactor) f[r.dept] = r.waitFactor;
+    return f;
+  }, [applied]);
+
+  const apply = (r: Rec) => {
+    const next = { ...applied, [r.id]: Date.now() };
+    setApplied(next);
+    try {
+      window.localStorage.setItem(APPLIED_KEY, JSON.stringify(next));
+    } catch {
+      /* storage unavailable: still applied for this visit */
+    }
+    showToast(`Applied for ${r.dept}: ${r.done}.`);
+  };
+
   const soon = (what: string) => showToast(`${what} is coming soon.`);
+  const pickPeriod = (p: string) => setPeriod(p as Period);
 
   return (
     <Canvas
@@ -41,20 +79,24 @@ export default function DashboardPage() {
         </div>
         <div className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] left-[calc(50%+70px)] top-[68px] w-[626px]" />
 
-        <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={setPeriod} dept={dept} setDept={setDept} />
+        <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} />
 
-        {/* Welcome (node 25:163) */}
+        {/* Welcome (node 25:163) — personalised */}
         <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
           <p className="absolute font-medium left-0 text-[#101727] text-[14px] top-0 m-0">{today}</p>
-          <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">Welcome, {profile.name}</h1>
-          <p className="absolute font-medium left-0 text-[#758197] text-[16px] top-[66px] m-0">Here&apos;s what&apos;s happening across your hospital today.</p>
+          <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
+            Welcome, {profile.name}
+          </h1>
+          <p className="absolute font-medium left-0 text-[#758197] text-[16px] top-[66px] m-0">
+            {dept === ALL ? "Here's what's happening across your hospital today." : `Here's what's happening in ${dept} today.`}
+          </p>
         </div>
 
-        <KpiRow />
-        <DepartmentRevenue dept={dept} />
-        <TopDoctors query={query} onSoon={soon} />
-        <AiEngine />
-        <AiRecommendation onSoon={soon} onApplied={() => showToast("Recommendation applied. We'll track the waiting-time impact.")} />
+        <KpiRow data={kpis(dept, period)} period={period} />
+        <DepartmentRevenue dept={dept} setDept={setDept} period={period} />
+        <TopDoctors dept={dept} period={period} query={query} onSoon={soon} />
+        <AiEngine dept={dept} stats={engine(dept, waitFactor)} records={records} />
+        <AiRecommendation key={dept} recs={recsFor(dept)} applied={applied} onApply={apply} updatedAt={updatedAt} now={now} />
 
         <Toast text={toast} />
       </div>

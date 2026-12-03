@@ -1,0 +1,151 @@
+/**
+ * Sample hospital data for the dashboard (no backend yet).
+ * "All Departments · This Month · Oct 2026" reproduces the Figma frame exactly;
+ * every other selection is derived from the same per-department figures.
+ */
+
+export const DEPTS = ["Cardiology", "Orthopedics", "Pediatrics", "Neurology", "Gynecology", "ENT", "Dermatology"] as const;
+export type Dept = (typeof DEPTS)[number];
+export const ALL = "All Departments";
+
+export const PERIODS = ["Today", "This Week", "This Month", "This Quarter", "This Year"] as const;
+export type Period = (typeof PERIODS)[number];
+export const MONTHS = ["Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"] as const;
+
+/* Monthly (Oct 2026) figures per department, in DEPTS order */
+const REVENUE_L = [8.2, 10.1, 9.4, 13.8, 8.9, 7.6, 8.1]; // total department revenue, ₹ lakh (chart)
+const OPD_SHARE = 62.6 / REVENUE_L.reduce((a, b) => a + b, 0); // OPD part of revenue (KPI)
+const CONSULT_W = [182, 236, 208, 305, 197, 168, 179]; // consultation mix
+const CONSULTS = CONSULT_W.map((w) => (w / CONSULT_W.reduce((a, b) => a + b, 0)) * 1284);
+const UTIL = [84, 88, 86, 94, 85, 82, 83]; // slot utilisation %
+const NPS = [70, 74, 76, 68, 73, 71, 75];
+const OCCUPANCY = [82, 79, 74, 96, 81, 70, 68]; // bed occupancy %
+const FREE_BEDS = [6, 8, 9, 2, 6, 5, 6]; // sums to 42
+const WAIT = [19, 21, 16, 31, 22, 15, 14]; // avg OPD wait, minutes
+
+const PERIOD_SCALE: Record<Period, number> = { Today: 0.0335, "This Week": 0.234, "This Month": 1, "This Quarter": 2.95, "This Year": 11.8 };
+const PERIOD_UTIL: Record<Period, number> = { Today: -3, "This Week": -1, "This Month": 0, "This Quarter": -1, "This Year": -2 };
+const PERIOD_NPS: Record<Period, number> = { Today: 1, "This Week": 0, "This Month": 0, "This Quarter": -1, "This Year": -2 };
+const MONTH_SCALE: Record<string, number> = { "Aug 2026": 0.93, "Sep 2026": 0.97, "Oct 2026": 1, "Nov 2026": 1.04, "Dec 2026": 1.08 };
+
+/* Change vs previous period, per department (All = design values) */
+const DELTA = {
+  revenue: { all: 11, dept: [6, 9, 4, 18, 7, -3, 5] },
+  consults: { all: 9, dept: [5, 8, 6, 14, 4, -2, 3] },
+  util: { all: 3, dept: [2, 4, 1, 6, 2, -1, 1] },
+  nps: { all: 4, dept: [3, 5, 6, -2, 4, 2, 5] },
+};
+const PERIOD_DELTA_ADJ: Record<Period, number> = { Today: -4, "This Week": -2, "This Month": 0, "This Quarter": 2, "This Year": 5 };
+
+export const fmtL = (lakh: number) => (lakh >= 100 ? `₹${(lakh / 100).toFixed(1)}Cr` : `₹${lakh.toFixed(1)}L`);
+export const fmtInt = (n: number) => Math.round(n).toLocaleString("en-IN");
+
+export type Kpis = { revenue: string; consults: string; util: string; nps: string; d: { revenue: number; consults: number; util: number; nps: number } };
+
+export function kpis(dept: string, period: Period): Kpis {
+  const f = PERIOD_SCALE[period];
+  const adj = PERIOD_DELTA_ADJ[period];
+  const i = DEPTS.indexOf(dept as Dept);
+  if (i < 0) {
+    return {
+      revenue: fmtL(62.6 * f),
+      consults: fmtInt(1284 * f),
+      util: `${87 + PERIOD_UTIL[period]}%`,
+      nps: `${72 + PERIOD_NPS[period]}`,
+      d: { revenue: DELTA.revenue.all + adj, consults: DELTA.consults.all + adj, util: DELTA.util.all, nps: DELTA.nps.all },
+    };
+  }
+  return {
+    revenue: fmtL(REVENUE_L[i] * OPD_SHARE * f),
+    consults: fmtInt(CONSULTS[i] * f),
+    util: `${UTIL[i] + PERIOD_UTIL[period]}%`,
+    nps: `${NPS[i] + PERIOD_NPS[period]}`,
+    d: { revenue: DELTA.revenue.dept[i] + adj, consults: DELTA.consults.dept[i] + adj, util: DELTA.util.dept[i], nps: DELTA.nps.dept[i] },
+  };
+}
+
+/* ---------- chart ---------- */
+
+export type Metric = "Revenue" | "Consultations" | "Utilization";
+export type ChartData = { axis: string[]; labels: string[]; heights: number[]; values: number[] };
+
+const BAR_SPACE = 148; // px from ₹0 baseline up to the top gridline in the Figma chart
+
+function niceTop(max: number): number {
+  const steps = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7.5, 8, 10];
+  const mag = Math.pow(10, Math.floor(Math.log10(max / 4)));
+  for (const s of steps) if (s * mag * 4 >= max) return s * mag * 4;
+  return 40 * mag;
+}
+
+export function chart(metric: Metric, period: Period, month: string): ChartData {
+  const f = PERIOD_SCALE[period] * (MONTH_SCALE[month] ?? 1);
+  if (metric === "Utilization") {
+    const values = UTIL.map((u) => Math.min(100, u + PERIOD_UTIL[period]));
+    return { values, axis: ["100%", "75%", "50%", "25%", "0%"], labels: values.map((v) => `${v}%`), heights: values.map((v) => (v / 100) * BAR_SPACE) };
+  }
+  const values = metric === "Revenue" ? REVENUE_L.map((v) => v * f) : CONSULTS.map((v) => v * f);
+  const top = niceTop(Math.max(...values));
+  const fmt = metric === "Revenue" ? (v: number) => (v === 0 ? "₹0" : fmtL(v)) : (v: number) => fmtInt(v);
+  return {
+    values,
+    axis: [top, top * 0.75, top * 0.5, top * 0.25, 0].map(fmt),
+    labels: values.map((v) => (metric === "Revenue" ? fmtL(v) : fmtInt(v))),
+    heights: values.map((v) => (v / top) * BAR_SPACE),
+  };
+}
+
+/* ---------- doctors ---------- */
+
+export type Doctor = { name: string; dept: Dept; img: string; rev: number; cons: number; util: number };
+
+const PORTRAITS = ["3619f.png", "43c1b.png", "87137.png"];
+const DOCTOR_NAMES: Record<Dept, [string, number, number, number][]> = {
+  Cardiology: [["Dr. Vikram Rao", 2.2, 52, 81], ["Dr. Anita Desai", 1.9, 47, 77], ["Dr. Sameer Khan", 1.6, 41, 72]],
+  Orthopedics: [["Dr. Kavya Nair", 2.3, 61, 84], ["Dr. Rahul Verma", 2.0, 55, 79], ["Dr. Neha Joshi", 1.7, 49, 74]],
+  Pediatrics: [["Dr. Priya Menon", 2.1, 58, 80], ["Dr. Arjun Pillai", 1.8, 50, 76], ["Dr. Sneha Reddy", 1.5, 44, 71]],
+  Neurology: [["Dr. Arun Kumar", 3.8, 87, 76], ["Dr. Meera Iyer", 2.9, 64, 68], ["Dr. Rohan Mehta", 2.4, 52, 62]],
+  Gynecology: [["Dr. Lakshmi Rao", 2.2, 54, 82], ["Dr. Farah Ali", 1.9, 48, 78], ["Dr. Divya Shah", 1.6, 42, 73]],
+  ENT: [["Dr. Karan Malhotra", 1.8, 46, 75], ["Dr. Ishita Bose", 1.5, 40, 70], ["Dr. Manoj Gupta", 1.3, 35, 66]],
+  Dermatology: [["Dr. Ritu Kapoor", 2.0, 51, 79], ["Dr. Aditya Sen", 1.7, 45, 74], ["Dr. Pooja Bhatt", 1.4, 38, 69]],
+};
+
+export const DOCTORS: Doctor[] = DEPTS.flatMap((d) =>
+  DOCTOR_NAMES[d].map(([name, rev, cons, util], k) => ({ name, dept: d, img: PORTRAITS[k], rev, cons, util })),
+);
+
+export function topDoctors(dept: string, period: Period): (Doctor & { revLabel: string; consLabel: string })[] {
+  const f = PERIOD_SCALE[period];
+  const list = (dept === ALL ? DOCTORS : DOCTORS.filter((d) => d.dept === dept)).slice().sort((a, b) => b.rev - a.rev).slice(0, 3);
+  return list.map((d) => ({ ...d, revLabel: fmtL(d.rev * f), consLabel: fmtInt(d.cons * f) }));
+}
+
+/* ---------- AI engine + recommendations ---------- */
+
+export type EngineStats = { occupancy: number; free: number; wait: number };
+
+export function engine(dept: string, waitFactor: Record<string, number>): EngineStats {
+  const i = DEPTS.indexOf(dept as Dept);
+  if (i >= 0) return { occupancy: OCCUPANCY[i], free: FREE_BEDS[i], wait: Math.round(WAIT[i] * (waitFactor[DEPTS[i]] ?? 1)) };
+  // Hospital-wide: consultation-weighted, calibrated so the untouched state reads 24 min (Figma)
+  const base = WAIT.reduce((s, w, k) => s + w * CONSULTS[k], 0);
+  const now = WAIT.reduce((s, w, k) => s + w * (waitFactor[DEPTS[k]] ?? 1) * CONSULTS[k], 0);
+  return { occupancy: 87, free: 42, wait: Math.round((24 * now) / base) };
+}
+
+export type Rec = { id: string; dept: Dept; text: string; impact: string; done: string; waitFactor?: number };
+
+/* Ordered by urgency (what the AI engine would surface first hospital-wide) */
+export const RECS: Rec[] = [
+  { id: "neuro", dept: "Neurology", text: "Reallocate 2 neurologists to reduce patient wait time in OPD.", impact: "18% lower waiting time", done: "2 neurologists reallocated to OPD", waitFactor: 0.82 },
+  { id: "gyn", dept: "Gynecology", text: "Add a second ultrasound slot block on Tue and Thu.", impact: "14% shorter scan waits", done: "Ultrasound slots added Tue/Thu", waitFactor: 0.86 },
+  { id: "ortho", dept: "Orthopedics", text: "Move routine follow-ups to tele-consults to free clinic slots.", impact: "12% more free slots", done: "Follow-ups moved to tele-consults", waitFactor: 0.9 },
+  { id: "card", dept: "Cardiology", text: "Open 6 extra evening cardiology slots to absorb demand.", impact: "9% more slot capacity", done: "6 evening slots opened", waitFactor: 0.92 },
+  { id: "ent", dept: "ENT", text: "Re-book 22 no-show patients from last week.", impact: "₹0.9L revenue recovered", done: "22 no-show patients re-booked" },
+  { id: "peds", dept: "Pediatrics", text: "Remind 38 families with pending vaccination follow-ups.", impact: "₹1.1L recoverable revenue", done: "Reminders sent to 38 families" },
+  { id: "derm", dept: "Dermatology", text: "Offer under-booked Saturday slots to returning patients.", impact: "11% higher utilization", done: "Saturday slots offered" },
+];
+
+export function recsFor(dept: string): Rec[] {
+  return dept === ALL ? RECS : RECS.filter((r) => r.dept === dept);
+}
