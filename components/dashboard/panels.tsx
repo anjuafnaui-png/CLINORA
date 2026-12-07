@@ -34,25 +34,25 @@ export function KpiRow({ data, period, cardW = 279 }: { data: Kpis; period: stri
         return (
           <div
             key={k.title}
-            className="absolute h-[198px] top-0 bg-gradient-to-b from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] border border-solid border-[#eaf1f9] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)]"
+            className="absolute h-[198px] top-0 bg-white border border-solid border-[#dce8f5] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.16)]"
             style={{ left: i * (cardW + 16), width: cardW }}
           >
             <div className="absolute overflow-clip rounded-[8px] size-[40px] left-[18px] top-[18px]" style={{ background: k.iconBg }}>
               <DImg src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
             </div>
-            <p className="absolute font-medium leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[14px] top-[66px] m-0">{k.title}</p>
-            <div className="absolute h-[30px] left-[18px] overflow-clip right-[18px] top-[92px]">
-              <div className={`absolute flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[3.5px] ${up ? "bg-[#e2fbee]" : "bg-[#ffecee]"}`}>
+            <p className="absolute font-semibold leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[16px] top-[66px] m-0">{k.title}</p>
+            <div className="absolute h-[36px] left-[18px] overflow-clip right-[18px] top-[90px]">
+              <div className={`absolute flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[7px] ${up ? "bg-[#e2fbee]" : "bg-[#ffecee]"}`}>
                 <DIcon src="bd158.svg" size={10} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
-                <span className={`font-semibold leading-[1.25] text-[12px] whitespace-nowrap ${up ? "text-[#15c977]" : "text-[#ff313b]"}`}>
+                <span className={`font-bold leading-[1.25] text-[13px] whitespace-nowrap ${up ? "text-[#0a9d5c]" : "text-[#e0252e]"}`}>
                   {up ? "+" : "−"}
                   {Math.abs(d)}%
                 </span>
               </div>
-              <p className="absolute font-medium leading-[1.25] text-[#7b8ba5] text-[11px] top-[8px] whitespace-nowrap m-0" style={{ left: k.vsLeft }}>
+              <p className="absolute font-medium leading-[1.25] text-[#52637d] text-[12px] top-[12px] whitespace-nowrap m-0" style={{ left: k.vsLeft + 6 }}>
                 {vs}
               </p>
-              <p key={data[k.key]} className="absolute right-0 font-bold leading-[1.25] text-[#101727] text-[24px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
+              <p key={data[k.key]} className="absolute right-0 font-bold leading-[1.25] text-[#101727] text-[28px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
                 {data[k.key]}
               </p>
             </div>
