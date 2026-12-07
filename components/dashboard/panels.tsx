@@ -43,7 +43,7 @@ export function KpiRow({ data, period, cardW = 279 }: { data: Kpis; period: stri
             <p className="absolute font-bold leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[18px] top-[66px] m-0">{k.title}</p>
             {/* Figma order kept: change badge · "vs last month" on the left, figure right-aligned */}
             <div className="absolute h-[38px] left-[18px] right-[18px] top-[92px] flex items-center gap-[6px]">
-              <span className={`flex shrink-0 gap-[3px] items-center px-[7px] py-[3px] rounded-[100px] ${up ? "bg-[#0b8f55]" : "bg-[#d01a24]"}`}>
+              <span className={`flex shrink-0 gap-[3px] items-center px-[7px] py-[3px] rounded-[100px] ${up ? "bg-[#15c977]" : "bg-[#ff313b]"}`}>
                 <DIcon src="bd158.svg" size={10} className={`brightness-0 invert ${up ? "" : "rotate-180"}`} />
                 <span className="font-bold leading-[1.25] text-[13px] whitespace-nowrap text-white">
                   {up ? "+" : "−"}

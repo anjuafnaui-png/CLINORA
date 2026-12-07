@@ -57,7 +57,7 @@ const GROUPS: (Group | { id: string; label: string; icon: string })[] = [
 
 const rowBase = "h-[40px] w-[200px] rounded-[10px] border-0 bg-transparent p-0 text-left cursor-pointer hover:bg-[#f2f6fb]";
 const row = `relative ${rowBase}`;
-const label = "absolute left-[36px] top-[10px] font-semibold leading-[1.25] text-[16px] text-[#101727] whitespace-nowrap";
+const label = "absolute left-[34px] top-[10px] font-bold leading-[1.25] text-[16px] text-[#101727] whitespace-nowrap";
 
 export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
   const router = useRouter();
@@ -73,7 +73,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
       <nav aria-label="Main" className="absolute left-[20px] top-[105px] w-[200px] flex flex-col gap-[8px]">
         <button type="button" aria-current="page" className="relative h-[40px] w-[200px] rounded-[10px] border-0 bg-[#101722] p-0 text-left cursor-default">
           <DImg src="279c8.svg" className="left-[10px] size-[18px] top-[11px]" />
-          <span className="absolute left-[36px] top-[10px] font-semibold leading-[1.25] text-[16px] text-white">Dashboard</span>
+          <span className="absolute left-[34px] top-[10px] font-bold leading-[1.25] text-[16px] text-white">Dashboard</span>
         </button>
 
         {GROUPS.map((g) =>
@@ -89,7 +89,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
                 <span className={label}>{g.label}</span>
                 <DImg
                   src={g.chevron}
-                  className="left-[188px] size-[12px] top-[14px] transition-transform duration-200"
+                  className="left-[189px] size-[12px] top-[14px] transition-transform duration-200"
                   style={{ transform: open[g.id] ? "none" : "rotate(180deg)" }}
                 />
               </button>
@@ -104,7 +104,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
                     >
                       <DImg src={s.icon} className="left-0 size-[17px]" style={{ top: s.tall ? 15.5 : 9.5 }} />
                       <span
-                        className="absolute left-[26px] font-semibold leading-[1.25] text-[15px] text-[#3d4b63] group-hover:text-[#101727]"
+                        className="absolute left-[26px] font-medium leading-[1.25] text-[15px] text-[#52637d] group-hover:text-[#101727]"
                         style={s.tall ? { top: 5, width: 144 } : { top: 8.5, whiteSpace: "nowrap" }}
                       >
                         {s.label}
