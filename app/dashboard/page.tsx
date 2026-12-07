@@ -74,13 +74,13 @@ export default function DashboardPage() {
         return (
           <div className="relative size-full bg-[#f5f9fd]">
             {/* Hero photo behind the welcome header (node 25:28) */}
-            <div className="absolute h-[258px] opacity-48 top-[58px] w-[669.126px]" style={{ left: 810.91 + L.extra }}>
+            <div className="absolute h-[258px] opacity-48 top-[44px] w-[669.126px]" style={{ left: 810.91 + L.extra }}>
               <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <img alt="" className="absolute h-[125.08%] left-0 max-w-none top-[-4.79%] w-full" src="/dash/5e959.png" />
               </div>
             </div>
             <div
-              className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] top-[68px] w-[626px]"
+              className="absolute bg-gradient-to-r from-[#f5f9fd] via-[rgba(245,249,253,0.31)] via-[15.167%] to-[rgba(245,249,253,0.19)] to-[43.333%] h-[180px] top-[54px] w-[626px]"
               style={{ left: 790 + L.extra }}
             />
 
@@ -89,7 +89,7 @@ export default function DashboardPage() {
             <DashProfile onSoon={soon} onChat={() => setChatOpen(true)} extra={L.extra} />
 
             {/* Welcome (node 25:163) — personalised */}
-            <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
+            <div className="absolute left-[268px] top-[90px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
               <p className="absolute font-semibold left-0 text-[#101727] text-[15px] top-[-2px] m-0">{today}</p>
               <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
                 Welcome, {profile.name}

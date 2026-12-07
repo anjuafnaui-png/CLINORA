@@ -64,13 +64,13 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
   const [open, setOpen] = useState<Record<string, boolean>>({ ops: true, rev: true, pt: true, ai: true });
 
   return (
-    <div className="absolute left-0 top-0 h-[1008px] w-[240px] bg-[#fcfdfe] border-r border-solid border-[#eaf0f7]">
-      <div className="absolute h-[36px] left-[20px] overflow-clip top-[28px] w-[200px]">
+    <div className="absolute left-0 top-0 bottom-0 w-[240px] bg-[#fcfdfe] border-r border-solid border-[#eaf0f7]">
+      <div className="absolute h-[36px] left-[20px] overflow-clip top-[19px] w-[200px]">
         <p className="absolute font-bold leading-[1.25] left-[16px] text-[#101727] text-[26px] top-0 whitespace-nowrap m-0">CLINORA</p>
       </div>
-      <div className="absolute bg-[#eaf0f7] h-px left-[20px] top-[84px] w-[200px]" />
+      <div className="absolute bg-[#eaf0f7] h-px left-[20px] top-[72px] w-[200px]" />
 
-      <nav aria-label="Main" className="absolute left-[20px] top-[105px] w-[200px] flex flex-col gap-[8px]">
+      <nav aria-label="Main" className="absolute left-[20px] top-[90px] w-[200px] flex flex-col gap-[6px]">
         <button type="button" aria-current="page" className="relative h-[40px] w-[200px] rounded-[10px] border-0 bg-[#101722] p-0 text-left cursor-default">
           <DImg src="279c8.svg" className="left-[10px] size-[18px] top-[11px]" />
           <span className="absolute left-[34px] top-[10px] font-bold leading-[1.25] text-[16px] text-white">Dashboard</span>
@@ -123,7 +123,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
         )}
       </nav>
 
-      <div className="absolute h-[89px] left-[20px] top-[895px] w-[200px]">
+      <div className="absolute h-[89px] left-[20px] bottom-[16px] w-[200px]">
         <div className="absolute bg-[#eaf0f7] h-px left-0 top-0 w-[200px]" />
         <button type="button" onClick={() => onSoon("Settings")} className={`${rowBase} absolute left-0 top-[5px]`}>
           <DImg src="1153c.svg" className="left-[10px] size-[18px] top-[11px]" />

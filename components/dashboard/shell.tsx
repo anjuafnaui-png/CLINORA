@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 const W = 1440; // Figma frame width
-const H = 1008; // Figma frame height
+const H = 892; // frame height: Figma 1008, vertical rhythm tightened so type renders larger
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 

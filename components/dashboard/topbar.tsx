@@ -29,7 +29,7 @@ function Dropdown({
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
-    <div ref={ref} className="absolute top-[20px]" style={{ left, width }}>
+    <div ref={ref} className="absolute top-[14px]" style={{ left, width }}>
       <button
         type="button"
         aria-haspopup="listbox"
@@ -78,8 +78,8 @@ export function DashTopbar({
   extra?: number;
 }) {
   return (
-    <div className="absolute bg-[#f3f7fc] h-[84px] left-[240px] top-0" style={{ width: 1200 + extra }}>
-      <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[20px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]" style={{ width: 491 + extra / 2 }}>
+    <div className="absolute bg-[#f3f7fc] h-[72px] left-[240px] top-0" style={{ width: 1200 + extra }}>
+      <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[14px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]" style={{ width: 491 + extra / 2 }}>
         <DImg src="bb7e5.svg" className="left-[18px] size-[20px] top-[12px]" />
         <input
           type="search"
@@ -103,15 +103,15 @@ export function DashProfile({ onSoon, onChat, extra = 0 }: { onSoon: (what: stri
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
-    <div style={{ left: 240 + extra }} className="absolute top-0 h-[84px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
-      <button type="button" aria-label="Open Clinora Assistant (24/7)" title="Clinora Assistant · 24/7" onClick={onChat} className="absolute left-[898px] top-[29px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
+    <div style={{ left: 240 + extra }} className="absolute top-0 h-[72px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
+      <button type="button" aria-label="Open Clinora Assistant (24/7)" title="Clinora Assistant · 24/7" onClick={onChat} className="absolute left-[898px] top-[24px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
         <DImg src="d0382.svg" className="" style={{ inset: "8.33% 8.33% 8.33% 8.34%" }} inset="-3.75%" />
       </button>
-      <button type="button" aria-label="Notifications" onClick={() => onSoon("Notifications")} className="absolute left-[934px] top-[24px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer">
+      <button type="button" aria-label="Notifications" onClick={() => onSoon("Notifications")} className="absolute left-[934px] top-[18px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer">
         <DImg src="8b4c1.svg" className="inset-0" />
       </button>
-      <div className="absolute bg-[#eaf0f7] h-[32px] left-[975px] top-[26px] w-px" />
-      <div ref={ref} className="absolute left-[992px] top-[22px] h-[40px] w-[180px]">
+      <div className="absolute bg-[#eaf0f7] h-[32px] left-[975px] top-[20px] w-px" />
+      <div ref={ref} className="absolute left-[992px] top-[16px] h-[40px] w-[180px]">
         <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className="relative block h-[40px] w-[180px] border-0 bg-transparent p-0 text-left cursor-pointer">
           <span className="absolute left-0 top-0 size-[40px] rounded-full overflow-hidden">
             <img alt="" src="/dash/ffb49.png" className="absolute inset-0 size-full" />

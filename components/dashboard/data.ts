@@ -69,7 +69,7 @@ export function kpis(dept: string, period: Period): Kpis {
 export type Metric = "Revenue" | "Consultations" | "Utilization";
 export type ChartData = { axis: string[]; labels: string[]; heights: number[]; values: number[] };
 
-const BAR_SPACE = 148; // px from ₹0 baseline up to the top gridline in the Figma chart
+const BAR_SPACE = 128; // px from ₹0 baseline up to the top gridline in the Figma chart
 
 function niceTop(max: number): number {
   const steps = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7.5, 8, 10];
