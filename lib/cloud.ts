@@ -6,7 +6,7 @@
  * applied recommendations and notification state all live in Supabase.
  * lib/store.ts stays as a fast local cache so screens render instantly.
  */
-import { supabase } from "@/lib/supabase";
+import { ANON_JWT, SUPABASE_URL, supabase } from "@/lib/supabase";
 import { store, type Focus, type Profile, type Source } from "@/lib/store";
 import { hydrate, type Dataset } from "@/components/dashboard/data";
 
@@ -28,15 +28,24 @@ const friendly = (m?: string) =>
 /* ---------- auth ---------- */
 
 export async function signUp(p: Profile & { password: string }): Promise<Result & { confirm?: boolean }> {
-  const { data, error } = await supabase().auth.signUp({
-    email: p.email,
-    password: p.password,
-    options: { data: { name: p.name, role: p.role, hospital: p.hospital }, emailRedirectTo: `${window.location.origin}/onboarding/focus` },
-  });
+  // Accounts are created confirmed by the project's "signup" Edge Function, so no
+  // confirmation email is needed; then we sign straight in.
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: ANON_JWT, Authorization: `Bearer ${ANON_JWT}` },
+      body: JSON.stringify({ email: p.email, password: p.password, name: p.name, role: p.role, hospital: p.hospital }),
+    });
+  } catch {
+    return { error: "We couldn't reach Clinora. Check your connection and try again." };
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: friendly(body.error) };
+  const { error } = await supabase().auth.signInWithPassword({ email: p.email, password: p.password });
   if (error) return { error: friendly(error.message) };
-  if (data.user && data.user.identities?.length === 0) return { error: friendly("already registered") };
   store.startFresh({ name: p.name, role: p.role, hospital: p.hospital, email: p.email });
-  return { confirm: !data.session }; // no session → email confirmation is switched on
+  return {};
 }
 
 export async function signIn(email: string, password: string): Promise<Result & { onboarded?: boolean }> {
