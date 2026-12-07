@@ -41,23 +41,21 @@ export function KpiRow({ data, period, cardW = 279 }: { data: Kpis; period: stri
               <DImg src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
             </div>
             <p className="absolute font-bold leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[18px] top-[66px] m-0">{k.title}</p>
-            {/* change vs previous period: top-right, beside the icon */}
-            <div className="absolute right-[18px] top-[18px] h-[40px] flex flex-col items-end justify-center gap-[3px]">
-              <span className={`flex gap-[4px] items-center px-[10px] py-[3px] rounded-[100px] ${up ? "bg-[#d3f8e4]" : "bg-[#ffe1e4]"}`}>
-                <DIcon src="bd158.svg" size={12} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
-                <span className={`font-bold leading-[1.25] text-[15px] whitespace-nowrap ${up ? "text-[#078a50]" : "text-[#d01a24]"}`}>
+            {/* Figma order kept: change badge · "vs last month" on the left, figure right-aligned */}
+            <div className="absolute h-[38px] left-[18px] right-[18px] top-[92px] flex items-center gap-[6px]">
+              <span className={`flex shrink-0 gap-[3px] items-center px-[7px] py-[3px] rounded-[100px] ${up ? "bg-[#d3f8e4]" : "bg-[#ffe1e4]"}`}>
+                <DIcon src="bd158.svg" size={10} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
+                <span className={`font-bold leading-[1.25] text-[13px] whitespace-nowrap ${up ? "text-[#078a50]" : "text-[#d01a24]"}`}>
                   {up ? "+" : "−"}
                   {Math.abs(d)}%
                 </span>
               </span>
-            </div>
-            <div className="absolute h-[42px] left-[18px] right-[18px] top-[92px] flex items-end justify-between gap-[8px]">
-              <p key={data[k.key]} className="shrink-0 font-extrabold leading-[1.2] text-[#101727] text-[34px] whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
+              <span className="font-semibold leading-[1.25] text-[#3d4b63] text-[12.5px] whitespace-nowrap">{vs}</span>
+              <p key={data[k.key]} className="ml-auto shrink-0 font-extrabold leading-[1.2] text-[#101727] text-[30px] whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
                 {data[k.key]}
               </p>
-              <span className="font-semibold leading-[1.25] text-[#3d4b63] text-[14px] whitespace-nowrap overflow-hidden text-ellipsis pb-[6px]">{vs}</span>
             </div>
-            <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[142px] h-[42px]" style={{ width: cardW - 38 }} />
+            <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[138px] h-[44px]" style={{ width: cardW - 38 }} />
           </div>
         );
       })}
