@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { DEFAULT_PROFILE, store, type Profile } from "@/lib/store";
+import { SupportCard } from "@/components/support-card";
 
 export const asset = (name: string) => `/figma/${name}`;
 
@@ -92,40 +93,9 @@ export function HeroBackground() {
   return <img alt="" src={asset("3551d.png")} className="fixed inset-0 w-full h-full object-cover pointer-events-none" />;
 }
 
-/** "Hi Serine, need a hand setting up?" card at the bottom of the sidebar. */
+/** "Need a hand setting up?" card at the bottom of the sidebar (dashboard styling, see support-card.tsx). */
 export function HelpCard({ firstName, className = "", style }: { firstName: string; className?: string; style?: CSSProperties }) {
-  return (
-    <div
-      className={`absolute bg-[#f2f5fc] border border-[#e3e9f3] border-solid h-[205px] overflow-clip rounded-[22px] w-[246px] ${className}`}
-      style={style}
-    >
-      <Img src="47731.svg" className="h-[80.061px] left-[-16px] top-[36.47px] w-[14.5px]" inset="-0.4% -2.65% -0.4% -3.45%" />
-      <Img src="04c7a.svg" className="h-[125px] left-[-1.5px] top-[14px] w-[110.5px]" inset="-0.4% -0.45% -0.4% -0.35%" />
-      <Img src="e397b.svg" className="left-[2px] size-[90px] top-[30px]" />
-      <Img src="323c3.svg" className="left-[19px] size-[55px] top-[48px]" />
-      <div className="absolute bg-white border border-[#e3e9f3] border-solid h-[85px] left-[92px] overflow-clip rounded-br-[16px] rounded-tl-[16px] rounded-tr-[16px] top-[25px] w-[142px]">
-        <div className="absolute font-medium left-[13px] text-[#52637d] text-[16px] top-[8px] tracking-[0.32px] whitespace-nowrap">
-          <p className="leading-[23px] m-0">Hi {firstName}, need</p>
-          <p className="leading-[23px] m-0">a hand setting</p>
-          <p className="leading-[23px] m-0">up? </p>
-        </div>
-      </div>
-      <a
-        href="mailto:setup@clinora.app?subject=Book%20a%2015-min%20setup%20call"
-        className="absolute bg-white border border-[#1c69c8] border-solid h-[45px] left-[10px] overflow-clip rounded-[16px] top-[135px] w-[224px] no-underline hover:bg-[#f7faff]"
-      >
-        <span className="-translate-x-1/2 absolute font-bold h-[18px] leading-[18px] left-[calc(50%-7px)] text-[#263247] text-[16px] text-center top-[calc(50%-8.5px)] w-[184px]">
-          Book a 15 - min setup call
-        </span>
-        <Img src="e0136.svg" className="-translate-y-1/2 left-[199px] size-[14px] top-[calc(50%+0.5px)]" />
-      </a>
-      <Img
-        src="3f17f.svg"
-        style={{ inset: "calc(31.71% - 0.37px) calc(76.63% + 0.53px) calc(58.05% + 0.16px) calc(15.45% - 0.69px)" }}
-      />
-      <Img src="04bec.svg" className="left-[62px] size-[12px] top-[86px]" />
-    </div>
-  );
+  return <SupportCard firstName={firstName} className={className} style={style} />;
 }
 
 /** Name, role, caret and portrait in the top-right of onboarding steps. */
