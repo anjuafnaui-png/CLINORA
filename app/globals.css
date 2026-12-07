@@ -110,6 +110,10 @@ button:disabled {
   color: #7b8ba5;
   opacity: 1;
 }
+.dash-search::placeholder {
+  color: #52637d;
+  font-weight: 500;
+}
 .dash-input::-webkit-search-cancel-button {
   cursor: pointer;
 }

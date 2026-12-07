@@ -80,7 +80,7 @@ export function DashTopbar({
   return (
     <div className="absolute bg-[#f3f7fc] h-[84px] left-[240px] top-0" style={{ width: 1200 + extra }}>
       <label className="absolute bg-white h-[44px] left-[28px] overflow-clip rounded-[16px] top-[20px] cursor-text focus-within:shadow-[0_0_0_1px_#4296ff]" style={{ width: 491 + extra / 2 }}>
-        <DImg src="bb7e5.svg" className="left-[20px] size-[18px] top-[13px]" />
+        <DImg src="bb7e5.svg" className="left-[18px] size-[20px] top-[12px]" />
         <input
           type="search"
           value={query}
@@ -88,7 +88,7 @@ export function DashTopbar({
           placeholder="Search patients, doctors, departments..."
           aria-label="Search patients, doctors, departments"
           style={{ width: 417 + extra / 2 }}
-          className="dash-input absolute left-[54px] top-[12px] h-[20px] font-medium leading-[1.25] text-[13px] text-[#101727]"
+          className="dash-input dash-search absolute left-[50px] top-[10px] h-[24px] font-semibold leading-[1.25] text-[16px] text-[#101727]"
         />
       </label>
       <Dropdown left={535 + extra / 2} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={76} caretLeft={122} />
@@ -98,13 +98,13 @@ export function DashTopbar({
 }
 
 /* Right cluster of node 25:129: chat, notifications, divider, profile (pinned to the window's right edge) */
-export function DashProfile({ onSoon, extra = 0 }: { onSoon: (what: string) => void; extra?: number }) {
+export function DashProfile({ onSoon, onChat, extra = 0 }: { onSoon: (what: string) => void; onChat: () => void; extra?: number }) {
   const p = useProfile();
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div style={{ left: 240 + extra }} className="absolute top-0 h-[84px] w-[1200px] pointer-events-none [&>*]:pointer-events-auto">
-      <button type="button" aria-label="Messages" onClick={() => onSoon("Messages")} className="absolute left-[898px] top-[29px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
+      <button type="button" aria-label="Open Clinora Assistant (24/7)" title="Clinora Assistant · 24/7" onClick={onChat} className="absolute left-[898px] top-[29px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
         <DImg src="d0382.svg" className="" style={{ inset: "8.33% 8.33% 8.33% 8.34%" }} inset="-3.75%" />
       </button>
       <button type="button" aria-label="Notifications" onClick={() => onSoon("Notifications")} className="absolute left-[934px] top-[24px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer">

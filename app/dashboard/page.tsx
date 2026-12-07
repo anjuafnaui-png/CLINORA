@@ -7,6 +7,7 @@ import { DashSidebar } from "@/components/dashboard/sidebar";
 import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
 import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors, dashLayout } from "@/components/dashboard/panels";
 import { Toast, useToast } from "@/components/dashboard/ui";
+import { ChatAssistant } from "@/components/dashboard/chat";
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
 
 const APPLIED_KEY = "clinora-applied-recs";
@@ -61,7 +62,8 @@ export default function DashboardPage() {
     showToast(`Applied for ${r.dept}: ${r.done}.`);
   };
 
-  const soon = (what: string) => showToast(`${what} is coming soon.`);
+  const [chatOpen, setChatOpen] = useState(false);
+  const soon = (what: string) => (what === "AI Assistant" ? setChatOpen(true) : showToast(`${what} is coming soon.`));
   const pickPeriod = (p: string) => setPeriod(p as Period);
 
   return (
@@ -84,7 +86,7 @@ export default function DashboardPage() {
 
             <DashSidebar onSoon={soon} />
             <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} extra={L.extra} />
-            <DashProfile onSoon={soon} extra={L.extra} />
+            <DashProfile onSoon={soon} onChat={() => setChatOpen(true)} extra={L.extra} />
 
             {/* Welcome (node 25:163) — personalised */}
             <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
@@ -106,6 +108,7 @@ export default function DashboardPage() {
         );
       }}
     </DashShell>
+    <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} ctx={{ period, waitFactor, applied }} name={profile.name} />
     <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none">
       <Toast text={toast} />
     </div>
