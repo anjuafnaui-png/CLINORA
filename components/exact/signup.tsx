@@ -22,7 +22,7 @@ export default function SignupPage() {
   const [name, setName] = useState("Serine Tharine");
   const [hospital, setHospital] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("COO");
+  const [role, setRole] = useState("CEO"); // Clinora is built for the CEO
   const [password, setPassword] = useState("");
   const [reveal, setReveal] = useState(false);
   const [agree, setAgree] = useState(false);

@@ -11,7 +11,10 @@ type State = { profile?: Profile; focus?: Focus[]; sources?: Source[] };
 function read(): State {
   try {
     const raw = window.localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as State) : {};
+    const st: State = raw ? JSON.parse(raw) : {};
+    // Serine Tharine is the CEO; earlier sign-ups defaulted the role to COO
+    if (st.profile?.name?.trim().toLowerCase() === "serine tharine" && st.profile.role === "COO") st.profile.role = "CEO";
+    return st;
   } catch {
     return {};
   }
