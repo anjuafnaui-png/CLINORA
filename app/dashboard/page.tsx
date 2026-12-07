@@ -12,6 +12,8 @@ import { LIVE_NOTES, NoteToast, NotificationsPanel, appliedNote, recById, seedNo
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
 import { KPI_SOURCE, SOURCE_LABEL, connectedSources, readApplied, saveApplied, type KpiKey } from "@/lib/flow";
 import { store } from "@/lib/store";
+import { AuthGuard } from "@/components/auth-guard";
+import { loadDataset, loadNoteState, pullAccount, saveApplied as saveAppliedCloud, saveNoteState } from "@/lib/cloud";
 
 const READ_KEY = "clinora-read-notes";
 const DISMISS_KEY = "clinora-dismissed-notes";
@@ -47,6 +49,7 @@ export default function DashboardPage() {
   const [updatedAt] = useState(() => Date.now() - 2 * 60_000);
   const [hospital, setHospital] = useState("");
   const [locked, setLocked] = useState<Partial<Record<KpiKey, string>>>({});
+  const [dataVersion, setDataVersion] = useState(0); // bumps when the hospital's figures arrive from Supabase
 
   useEffect(() => {
     const d = new Date();
@@ -60,6 +63,28 @@ export default function DashboardPage() {
       if (!on.includes(KPI_SOURCE[k])) lock[k] = SOURCE_LABEL[KPI_SOURCE[k]];
     });
     setLocked(lock);
+    // Signed-in hospital: profile, onboarding choices and figures from Supabase
+    (async () => {
+      await pullAccount();
+      setHospital(store.get().profile?.hospital?.trim() ?? "");
+      const on2 = connectedSources();
+      const lock2: Partial<Record<KpiKey, string>> = {};
+      (Object.keys(KPI_SOURCE) as KpiKey[]).forEach((k) => {
+        if (!on2.includes(KPI_SOURCE[k])) lock2[k] = SOURCE_LABEL[KPI_SOURCE[k]];
+      });
+      setLocked(lock2);
+      const ds = await loadDataset();
+      if (ds) {
+        setApplied(ds.applied);
+        setDataVersion((v) => v + 1);
+      }
+      const ns = await loadNoteState();
+      if (ns) {
+        setRead((r) => ({ ...r, ...ns.read }));
+        setDismissed((d) => ({ ...d, ...ns.dismissed }));
+        setDone((d) => ({ ...d, ...ns.done }));
+      }
+    })();
     // Live analysis: records keep streaming in; "updated" times keep ticking
     const t = window.setInterval(() => {
       setRecords((r) => r + 3 + Math.floor(Math.random() * 9));
@@ -78,6 +103,7 @@ export default function DashboardPage() {
     const next = { ...applied, [r.id]: Date.now() };
     setApplied(next);
     saveApplied(next);
+    void saveAppliedCloud(r.id, next[r.id]);
     showToast(`Applied for ${r.dept}: ${r.done}.`);
     const note = appliedNote(r, Date.now());
     setNotes((list) => [note, ...list]);
@@ -115,7 +141,10 @@ export default function DashboardPage() {
   const markRead = (ids: string[]) =>
     setRead((r) => {
       const next = { ...r };
-      ids.forEach((id) => (next[id] = true));
+      ids.forEach((id) => {
+        if (!next[id]) void saveNoteState(id, { read: true });
+        next[id] = true;
+      });
       save(READ_KEY, next);
       return next;
     });
@@ -123,12 +152,14 @@ export default function DashboardPage() {
     setDismissed((d) => {
       const next = { ...d, [id]: true };
       save(DISMISS_KEY, next);
+      void saveNoteState(id, { dismissed: true, read: true });
       return next;
     });
   const markDone = (id: string, label: string) =>
     setDone((d) => {
       const next = { ...d, [id]: { label, at: Date.now() } };
       save(DONE_KEY, next);
+      void saveNoteState(id, { done_label: label, done_at: new Date().toISOString(), read: true });
       return next;
     });
 
@@ -159,8 +190,8 @@ export default function DashboardPage() {
   const pickPeriod = (p: string) => setPeriod(p as Period);
 
   return (
-    <>
-    <DashShell>
+    <AuthGuard>
+    <DashShell key={dataVersion}>
       {(wd) => {
         const L = dashLayout(wd);
         return (
@@ -226,6 +257,6 @@ export default function DashboardPage() {
     <div className="fixed inset-x-0 bottom-0 z-[70] pointer-events-none">
       <Toast text={toast} />
     </div>
-    </>
+    </AuthGuard>
   );
 }

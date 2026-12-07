@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { HeroBackground, MarketingHeader } from "@/components/frame";
-import { store, DEFAULT_PROFILE } from "@/lib/store";
 import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
-import { isOnboarded } from "@/lib/flow";
+import { signIn } from "@/lib/cloud";
+import { AuthNotice } from "@/components/auth-notice";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,16 +27,23 @@ export default function LoginPage() {
   const showEmail = touched.email ? emailError : null;
   const showPassword = touched.password ? passwordError : null;
 
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched({ email: true, password: true });
     if (emailError || passwordError) {
       document.getElementById(emailError ? "email" : "password")?.focus();
       return;
     }
-    const saved = store.get().profile;
-    store.setProfile({ ...DEFAULT_PROFILE, ...saved, email: email.trim() });
-    router.push(isOnboarded() ? "/dashboard" : "/onboarding/focus"); // returning users go straight to their dashboard
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    const r = await signIn(email.trim(), password);
+    setBusy(false);
+    if (r.error) return setNotice(r.error);
+    router.push(r.onboarded ? "/dashboard" : "/onboarding/focus"); // returning users go straight to their dashboard
   };
 
   return (
@@ -104,8 +111,9 @@ export default function LoginPage() {
             type="submit"
             className="mt-[29px] w-full h-[56.636px] bg-[#101722] border-[1.089px] border-[#dce8f5] rounded-[10.892px] font-bold text-[19.605px] tracking-[0.196px] text-white hover:bg-[#1d242f]"
           >
-            Log in
+            {busy ? "Logging in…" : "Log in"}
           </button>
+        <AuthNotice text={notice} onClose={() => setNotice(null)} />
         </form>
 
         <div className="text-[#758197] text-center mt-[31px]">

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Canvas, Img, MarketingHeader } from "@/components/exact/frame";
-import { store, DEFAULT_PROFILE } from "@/lib/store";
-import { isOnboarded } from "@/lib/flow";
+import { signIn } from "@/lib/cloud";
+import { AuthNotice } from "@/components/auth-notice";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,16 +26,23 @@ export default function LoginPage() {
   const showEmail = touched.email ? emailError : null;
   const showPassword = touched.password ? passwordError : null;
 
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched({ email: true, password: true });
     if (emailError || passwordError) {
       document.getElementById(emailError ? "email" : "password")?.focus();
       return;
     }
-    const saved = store.get().profile;
-    store.setProfile({ ...DEFAULT_PROFILE, ...saved, email: email.trim() });
-    router.push(isOnboarded() ? "/dashboard" : "/onboarding/focus"); // returning users go straight to their dashboard
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    const r = await signIn(email.trim(), password);
+    setBusy(false);
+    if (r.error) return setNotice(r.error);
+    router.push(r.onboarded ? "/dashboard" : "/onboarding/focus"); // returning users go straight to their dashboard
   };
 
   return (
@@ -139,9 +146,10 @@ export default function LoginPage() {
             className="absolute bg-[#101722] border-[1.089px] border-[var(--border-subtle)] border-solid h-[56.636px] left-[42.48px] overflow-clip rounded-[10.892px] top-[432.39px] w-[474.869px] p-0 hover:bg-[#1d242f]"
           >
             <span className="-translate-x-1/2 absolute font-bold leading-[21.783px] left-1/2 text-[19.605px] text-center text-white top-[calc(50%-10.89px)] tracking-[0.196px] whitespace-nowrap">
-              Log in
+              {busy ? "Logging in…" : "Log in"}
             </span>
           </button>
+        <AuthNotice text={notice} onClose={() => setNotice(null)} />
         </form>
 
         <div className="text-[#758197] text-center whitespace-nowrap">

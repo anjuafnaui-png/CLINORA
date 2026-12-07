@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Canvas, Check, Img, StepProgress, UserMenu } from "@/components/exact/frame";
 import { Sidebar } from "@/components/exact/sidebar";
 import { store, type Focus } from "@/lib/store";
+import { saveFocus, saveSources } from "@/lib/cloud";
 
 type Option = { id: Focus; title: string; body: string; left: number; top: number; icon: ReactNode };
 
@@ -102,6 +103,7 @@ export default function FocusStep() {
   const next = () => {
     if (!selected.length) return;
     store.setFocus(selected);
+    void saveFocus(selected);
     router.push("/onboarding/connect");
   };
 
@@ -128,7 +130,7 @@ export default function FocusStep() {
 
         <button
           type="button"
-          onClick={() => { store.setSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}
+          onClick={() => { store.setSources(["appointments", "billing", "feedback"]); void saveSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}
           className="absolute font-semibold leading-[26px] left-[374px] text-[#52637d] text-[18px] top-[946px] w-[252px] whitespace-pre-wrap bg-transparent border-0 p-0 text-left hover:text-[#101727]"
         >{`Skip  explore a demo hospital`}</button>
 

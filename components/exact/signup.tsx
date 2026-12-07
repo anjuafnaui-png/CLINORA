@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Canvas, Img, MarketingHeader } from "@/components/exact/frame";
-import { store } from "@/lib/store";
+import { signUp } from "@/lib/cloud";
+import { AuthNotice } from "@/components/auth-notice";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_OK = (p: string) => p.length >= 8 && /\d/.test(p) && /[A-Z]/.test(p);
@@ -41,7 +42,10 @@ export default function SignupPage() {
   const blur = (k: string) => setBlurred((b) => ({ ...b, [k]: true }));
   const red = (k: keyof typeof errors) => (show(k) ? "!border-[#d14343]" : "");
 
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; tone: "error" | "info" } | null>(null);
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched(true);
     if (!valid) {
@@ -49,7 +53,13 @@ export default function SignupPage() {
       document.getElementById(first!)?.focus();
       return;
     }
-    store.startFresh({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim() });
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    const r = await signUp({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim(), password });
+    setBusy(false);
+    if (r.error) return setNotice({ text: r.error, tone: "error" });
+    if (r.confirm) return setNotice({ text: `Almost there. We've sent a confirmation link to ${email.trim()}. Open it to continue setting up Clinora.`, tone: "info" });
     router.push("/onboarding/focus");
   };
 
@@ -165,7 +175,7 @@ export default function SignupPage() {
             }`}
           >
             <span className="-translate-x-1/2 absolute font-bold h-[20px] leading-[21.783px] left-[calc(50%+0.5px)] text-[19.605px] text-center text-white top-[calc(50%-10.32px)] tracking-[0.196px] w-[158px]">
-              Create account
+              {busy ? "Creating account…" : "Create account"}
             </span>
           </button>
 
@@ -175,6 +185,7 @@ export default function SignupPage() {
               Log in
             </Link>
           </p>
+        <AuthNotice text={notice?.text ?? null} tone={notice?.tone} onClose={() => setNotice(null)} />
         </form>
 
         <MarketingHeader onDemo={() => (window.location.href = "mailto:demo@clinora.app?subject=Book%20a%20demo")} />

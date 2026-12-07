@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { CheckCircle, Icon } from "@/components/frame";
 import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } from "@/components/sidebar";
 import { store, type Focus } from "@/lib/store";
+import { saveFocus, saveSources } from "@/lib/cloud";
 
 type Option = { id: Focus; title: string; body: string; icon: ReactNode };
 
@@ -58,6 +59,7 @@ export default function FocusStep() {
   const next = () => {
     if (!selected.length) return;
     store.setFocus(selected);
+    void saveFocus(selected);
     router.push("/onboarding/connect");
   };
 
@@ -69,7 +71,7 @@ export default function FocusStep() {
       progressLabel="Step 1 of 3 · about 2 min left"
       footer={
         <FooterRow
-          left={<TextButton onClick={() => { store.setSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}>{`Skip  explore a demo hospital`}</TextButton>}
+          left={<TextButton onClick={() => { store.setSources(["appointments", "billing", "feedback"]); void saveSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}>{`Skip  explore a demo hospital`}</TextButton>}
           right={<PrimaryButton onClick={next} disabled={!selected.length}>Continue</PrimaryButton>}
         />
       }

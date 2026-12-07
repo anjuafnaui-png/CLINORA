@@ -6,7 +6,8 @@
  * same saved choices (lib/store.ts), so what the CEO sees on "Your first insight"
  * is exactly what the dashboard opens with.
  */
-import { ALL, DEPTS, RECS, engine, kpis, type Kpis } from "@/components/dashboard/data";
+import { ALL, DEPTS, RECS, engine, kpis, waitTarget, type Kpis } from "@/components/dashboard/data";
+import { saveApplied as saveAppliedCloud } from "@/lib/cloud";
 import { store, type Source } from "@/lib/store";
 
 export type KpiKey = keyof Kpis["d"];
@@ -31,7 +32,7 @@ export function insight() {
     consults: k.consults,
     depts: DEPTS.length,
     wait: engine(ALL, {}).wait,
-    target: 20,
+    target: waitTarget(),
     busiest: rec.dept,
     rec,
   };
@@ -56,5 +57,6 @@ export function saveApplied(next: Record<string, number>) {
 export function applyRec(id: string): Record<string, number> {
   const next = { ...readApplied(), [id]: Date.now() };
   saveApplied(next);
+  void saveAppliedCloud(id, next[id]);
   return next;
 }

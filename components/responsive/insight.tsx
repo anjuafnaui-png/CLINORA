@@ -7,6 +7,7 @@ import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } fr
 import type { Kpis } from "@/components/dashboard/data";
 import { KPI_SOURCE, SOURCE_LABEL, applyRec, connectedSources, insight, readApplied, type KpiKey } from "@/lib/flow";
 import type { Source } from "@/lib/store";
+import { loadDataset } from "@/lib/cloud";
 
 type Kpi = { key: KpiKey; iconBg: string; icon: string; lockIcon: string; title: string; chart: string };
 
@@ -63,13 +64,20 @@ function LockedCard({ k, onConnect }: { k: Kpi; onConnect: () => void }) {
 /* Figma frame 3:411 "first insight" */
 export default function InsightStep() {
   const router = useRouter();
-  const ins = insight();
+  const ins = insight(); // recomputed after the hospital data loads
   const [applied, setApplied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [sources, setSources] = useState<Source[]>(["appointments", "billing"]);
+  const [, setLoaded] = useState(0);
   useEffect(() => {
     setSources(connectedSources());
     setApplied(!!readApplied()[ins.rec.id]);
+    // The hospital's own figures from Supabase (same rows the dashboard reads)
+    loadDataset().then((r) => {
+      if (!r) return;
+      setLoaded((n) => n + 1);
+      if (r.applied[ins.rec.id]) setApplied(true);
+    });
   }, [ins.rec.id]);
 
   const flash = (msg: string) => {

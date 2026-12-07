@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Canvas, Img, StepProgress, UserMenu } from "@/components/exact/frame";
 import { Sidebar } from "@/components/exact/sidebar";
 import { store, type Source } from "@/lib/store";
+import { saveSources } from "@/lib/cloud";
 
 type Def = { id: Source; title: string; body: string; connectedBody: string; icon: string };
 
@@ -111,6 +112,7 @@ export default function ConnectStep() {
   const next = () => {
     if (!n) return;
     store.setSources(connected);
+    void saveSources(connected);
     router.push("/onboarding/loading");
   };
 

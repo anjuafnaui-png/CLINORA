@@ -23,14 +23,18 @@ const MONTH_SCALES = [0.86, 0.89, 0.93, 0.9, 1];
 
 /* Current-month figures per department, in DEPTS order */
 const REVENUE_L = [8.2, 10.1, 9.4, 13.8, 8.9, 7.6, 8.1]; // total department revenue, ₹ lakh (chart)
-const OPD_SHARE = 62.6 / REVENUE_L.reduce((a, b) => a + b, 0); // OPD part of revenue (KPI)
 const CONSULT_W = [182, 236, 208, 305, 197, 168, 179]; // consultation mix
-const CONSULTS = CONSULT_W.map((w) => (w / CONSULT_W.reduce((a, b) => a + b, 0)) * 1284);
 const UTIL = [84, 88, 86, 94, 85, 82, 83]; // slot utilisation %
 const NPS = [70, 74, 76, 68, 73, 71, 75];
 const OCCUPANCY = [82, 79, 74, 96, 81, 70, 68]; // bed occupancy %
 const FREE_BEDS = [6, 8, 9, 2, 6, 5, 6]; // sums to 42
 const WAIT = [19, 21, 16, 31, 22, 15, 14]; // avg OPD wait, minutes
+
+/* Hospital-wide headline figures (This Month) */
+const H = { revenue: 62.6, consults: 1284, util: 87, nps: 72, occupancy: 87, free: 42, wait: 24, target: 20 };
+let OPD_SHARE = H.revenue / REVENUE_L.reduce((a, b) => a + b, 0); // OPD part of revenue (KPI)
+let CONSULTS = CONSULT_W.map((w) => (w / CONSULT_W.reduce((a, b) => a + b, 0)) * H.consults);
+export const waitTarget = () => H.target;
 
 const PERIOD_SCALE: Record<Period, number> = { Today: 0.0335, "This Week": 0.234, "This Month": 1, "This Quarter": 2.95, "This Year": 11.8 };
 const PERIOD_UTIL: Record<Period, number> = { Today: -3, "This Week": -1, "This Month": 0, "This Quarter": -1, "This Year": -2 };
@@ -56,10 +60,10 @@ export function kpis(dept: string, period: Period): Kpis {
   const i = DEPTS.indexOf(dept as Dept);
   if (i < 0) {
     return {
-      revenue: fmtL(62.6 * f),
-      consults: fmtInt(1284 * f),
-      util: `${87 + PERIOD_UTIL[period]}%`,
-      nps: `${72 + PERIOD_NPS[period]}`,
+      revenue: fmtL(H.revenue * f),
+      consults: fmtInt(H.consults * f),
+      util: `${H.util + PERIOD_UTIL[period]}%`,
+      nps: `${H.nps + PERIOD_NPS[period]}`,
       d: { revenue: DELTA.revenue.all + adj, consults: DELTA.consults.all + adj, util: DELTA.util.all, nps: DELTA.nps.all },
     };
   }
@@ -139,7 +143,7 @@ export function engine(dept: string, waitFactor: Record<string, number>): Engine
   // Hospital-wide: consultation-weighted, calibrated so the untouched state reads 24 min (Figma)
   const base = WAIT.reduce((s, w, k) => s + w * CONSULTS[k], 0);
   const now = WAIT.reduce((s, w, k) => s + w * (waitFactor[DEPTS[k]] ?? 1) * CONSULTS[k], 0);
-  return { occupancy: 87, free: 42, wait: Math.round((24 * now) / base) };
+  return { occupancy: H.occupancy, free: H.free, wait: Math.round((H.wait * now) / base) };
 }
 
 export type Rec = { id: string; dept: Dept; text: string; impact: string; done: string; waitFactor?: number };
@@ -157,4 +161,59 @@ export const RECS: Rec[] = [
 
 export function recsFor(dept: string): Rec[] {
   return dept === ALL ? RECS : RECS.filter((r) => r.dept === dept);
+}
+
+/* ---------- load a hospital's figures from Supabase (lib/cloud.ts) ---------- */
+
+type Row = Record<string, unknown>;
+export type Dataset = { hospital: Row; departments: Row[]; doctors: Row[]; recommendations: Row[] };
+
+const fill = <T,>(arr: T[], next: T[]) => arr.splice(0, arr.length, ...next);
+
+/** Replace the sample figures with the signed-in hospital's rows (same shape, same screens). */
+export function hydrate(ds: Dataset) {
+  const n = (v: unknown) => Number(v);
+  const h = ds.hospital;
+  Object.assign(H, {
+    revenue: n(h.opd_revenue_l), consults: n(h.consultations), util: n(h.slot_util), nps: n(h.nps),
+    occupancy: n(h.occupancy), free: n(h.free_beds), wait: n(h.wait_min), target: n(h.wait_target_min),
+  });
+  Object.assign(DELTA.revenue, { all: n(h.d_revenue) });
+  Object.assign(DELTA.consults, { all: n(h.d_consults) });
+  Object.assign(DELTA.util, { all: n(h.d_util) });
+  Object.assign(DELTA.nps, { all: n(h.d_nps) });
+
+  const byName = new Map(ds.departments.map((d) => [String(d.name), d]));
+  const col = (k: string, prev: number[]) => DEPTS.map((name, i) => (byName.has(name) ? n(byName.get(name)![k]) : prev[i]));
+  fill(REVENUE_L, col("revenue_l", REVENUE_L));
+  fill(CONSULT_W, col("consult_weight", CONSULT_W));
+  fill(UTIL, col("slot_util", UTIL));
+  fill(NPS, col("nps", NPS));
+  fill(OCCUPANCY, col("occupancy", OCCUPANCY));
+  fill(FREE_BEDS, col("free_beds", FREE_BEDS));
+  fill(WAIT, col("wait_min", WAIT));
+  fill(DELTA.revenue.dept, col("d_revenue", DELTA.revenue.dept));
+  fill(DELTA.consults.dept, col("d_consults", DELTA.consults.dept));
+  fill(DELTA.util.dept, col("d_util", DELTA.util.dept));
+  fill(DELTA.nps.dept, col("d_nps", DELTA.nps.dept));
+  OPD_SHARE = H.revenue / REVENUE_L.reduce((a, b) => a + b, 0);
+  CONSULTS = CONSULT_W.map((w) => (w / CONSULT_W.reduce((a, b) => a + b, 0)) * H.consults);
+
+  if (ds.doctors.length)
+    fill(
+      DOCTORS,
+      ds.doctors
+        .filter((d) => DEPTS.includes(d.department as Dept))
+        .map((d) => ({ name: String(d.name), dept: d.department as Dept, img: String(d.portrait), rev: n(d.revenue_l), cons: n(d.consultations), util: n(d.utilization) })),
+    );
+  if (ds.recommendations.length)
+    fill(
+      RECS,
+      ds.recommendations
+        .filter((r) => DEPTS.includes(r.department as Dept))
+        .map((r) => ({
+          id: String(r.key), dept: r.department as Dept, text: String(r.text), impact: String(r.impact), done: String(r.done_text),
+          ...(r.wait_factor != null ? { waitFactor: n(r.wait_factor) } : {}),
+        })),
+    );
 }

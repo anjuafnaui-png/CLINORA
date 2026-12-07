@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DIcon, DImg } from "./ui";
+import { signOut } from "@/lib/cloud";
 
 type Sub = { label: string; icon: string; tall?: boolean };
 type Group = { id: string; label: string; icon: string; chevron: string; subs: Sub[] };
@@ -129,7 +130,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
           <DImg src="1153c.svg" className="left-[10px] size-[18px] top-[11px]" />
           <span className={label}>Settings</span>
         </button>
-        <button type="button" onClick={() => router.push("/")} className={`${rowBase} absolute left-0 top-[49px] hover:!bg-[#fff1f1]`}>
+        <button type="button" onClick={() => signOut().finally(() => router.push("/"))} className={`${rowBase} absolute left-0 top-[49px] hover:!bg-[#fff1f1]`}>
           <DImg src="8147f.svg" className="left-[10px] size-[18px] top-[11px]" />
           <span className={`${label} !text-[#ff313b]`}>Logout</span>
         </button>

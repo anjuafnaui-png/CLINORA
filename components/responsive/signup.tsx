@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { HeroBackground, Icon, MarketingHeader, asset } from "@/components/frame";
 import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
-import { store } from "@/lib/store";
+import { signUp } from "@/lib/cloud";
+import { AuthNotice } from "@/components/auth-notice";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_OK = (p: string) => p.length >= 8 && /\d/.test(p) && /[A-Z]/.test(p);
@@ -38,7 +39,10 @@ export default function SignupPage() {
   const pwBad = !!show("password");
   const pwRuleBad = pwBad && !!password;
 
-  const submit = (e: FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; tone: "error" | "info" } | null>(null);
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched(true);
     if (!valid) {
@@ -46,7 +50,13 @@ export default function SignupPage() {
       document.getElementById(first === "agree" ? "agree" : first!)?.focus();
       return;
     }
-    store.startFresh({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim() });
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    const r = await signUp({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim(), password });
+    setBusy(false);
+    if (r.error) return setNotice({ text: r.error, tone: "error" });
+    if (r.confirm) return setNotice({ text: `Almost there. We've sent a confirmation link to ${email.trim()}. Open it to continue setting up Clinora.`, tone: "info" });
     router.push("/onboarding/focus");
   };
 
@@ -176,13 +186,14 @@ export default function SignupPage() {
               valid ? "bg-[#101722] hover:bg-[#1d242f]" : "bg-[#90949b]"
             }`}
           >
-            Create account
+            {busy ? "Creating account…" : "Create account"}
           </button>
 
           <p className="font-bold text-[#758197] text-center text-[16px] sm:text-[18px] tracking-[0.18px] leading-[20px] m-0 mt-[25px]">
             Already have an account?{" "}
             <Link href="/" className="font-extrabold text-[#101727] underline decoration-[7%]">Log in</Link>
           </p>
+        <AuthNotice text={notice?.text ?? null} tone={notice?.tone} onClose={() => setNotice(null)} />
         </form>
       </main>
     </div>
