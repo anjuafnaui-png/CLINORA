@@ -57,7 +57,7 @@ const GROUPS: (Group | { id: string; label: string; icon: string })[] = [
 
 const rowBase = "h-[40px] w-[200px] rounded-[10px] border-0 bg-transparent p-0 text-left cursor-pointer hover:bg-[#f2f6fb]";
 const row = `relative ${rowBase}`;
-const label = "absolute left-[38px] top-[10.5px] font-semibold leading-[1.25] text-[15px] text-[#101727] whitespace-nowrap";
+const label = "absolute left-[36px] top-[10px] font-semibold leading-[1.25] text-[16px] text-[#101727] whitespace-nowrap";
 
 export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
   const router = useRouter();
@@ -72,8 +72,8 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
 
       <nav aria-label="Main" className="absolute left-[20px] top-[105px] w-[200px] flex flex-col gap-[8px]">
         <button type="button" aria-current="page" className="relative h-[40px] w-[200px] rounded-[10px] border-0 bg-[#101722] p-0 text-left cursor-default">
-          <DImg src="279c8.svg" className="left-[12px] size-[18px] top-[11px]" />
-          <span className="absolute left-[38px] top-[10.5px] font-semibold leading-[1.25] text-[15px] text-white">Dashboard</span>
+          <DImg src="279c8.svg" className="left-[10px] size-[18px] top-[11px]" />
+          <span className="absolute left-[36px] top-[10px] font-semibold leading-[1.25] text-[16px] text-white">Dashboard</span>
         </button>
 
         {GROUPS.map((g) =>
@@ -85,11 +85,11 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
                 onClick={() => setOpen((o) => ({ ...o, [g.id]: !o[g.id] }))}
                 className={row}
               >
-                <DImg src={g.icon} className="left-[12px] size-[18px] top-[11px]" />
+                <DImg src={g.icon} className="left-[10px] size-[18px] top-[11px]" />
                 <span className={label}>{g.label}</span>
                 <DImg
                   src={g.chevron}
-                  className="left-[180px] size-[14px] top-[13px] transition-transform duration-200"
+                  className="left-[188px] size-[12px] top-[14px] transition-transform duration-200"
                   style={{ transform: open[g.id] ? "none" : "rotate(180deg)" }}
                 />
               </button>
@@ -104,8 +104,8 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
                     >
                       <DImg src={s.icon} className="left-0 size-[17px]" style={{ top: s.tall ? 15.5 : 9.5 }} />
                       <span
-                        className="absolute left-[27px] font-medium leading-[1.25] text-[14px] text-[#52637d] group-hover:text-[#101727]"
-                        style={s.tall ? { top: 6, width: 143 } : { top: 9, whiteSpace: "nowrap" }}
+                        className="absolute left-[26px] font-semibold leading-[1.25] text-[15px] text-[#3d4b63] group-hover:text-[#101727]"
+                        style={s.tall ? { top: 5, width: 144 } : { top: 8.5, whiteSpace: "nowrap" }}
                       >
                         {s.label}
                       </span>
@@ -116,7 +116,7 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
             </div>
           ) : (
             <button key={g.id} type="button" onClick={() => onSoon(g.label)} className={row}>
-              <DImg src={g.icon} className="left-[12px] size-[18px] top-[11px]" />
+              <DImg src={g.icon} className="left-[10px] size-[18px] top-[11px]" />
               <span className={label}>{g.label}</span>
             </button>
           ),
@@ -126,11 +126,11 @@ export function DashSidebar({ onSoon }: { onSoon: (what: string) => void }) {
       <div className="absolute h-[89px] left-[20px] top-[895px] w-[200px]">
         <div className="absolute bg-[#eaf0f7] h-px left-0 top-0 w-[200px]" />
         <button type="button" onClick={() => onSoon("Settings")} className={`${rowBase} absolute left-0 top-[5px]`}>
-          <DImg src="1153c.svg" className="left-[12px] size-[18px] top-[11px]" />
+          <DImg src="1153c.svg" className="left-[10px] size-[18px] top-[11px]" />
           <span className={label}>Settings</span>
         </button>
         <button type="button" onClick={() => router.push("/")} className={`${rowBase} absolute left-0 top-[49px] hover:!bg-[#fff1f1]`}>
-          <DImg src="8147f.svg" className="left-[12px] size-[18px] top-[11px]" />
+          <DImg src="8147f.svg" className="left-[10px] size-[18px] top-[11px]" />
           <span className={`${label} !text-[#ff313b]`}>Logout</span>
         </button>
       </div>
