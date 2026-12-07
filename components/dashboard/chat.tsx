@@ -15,7 +15,7 @@ const time = (t: number) => new Date(t).toLocaleTimeString("en-IN", { hour: "num
  * (#11bfb1 → #4071fe → #adb3ff), the AI orb and the green "live" dot.
  * Drawn at real screen size (not scaled with the dashboard) so it stays readable.
  */
-export function ChatAssistant({ open, onClose, ctx, name }: { open: boolean; onClose: () => void; ctx: Ctx; name: string }) {
+export function ChatAssistant({ open, onClose, ctx, name, question }: { open: boolean; onClose: () => void; ctx: Ctx; name: string; question?: { q: string; n: number } }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -50,6 +50,15 @@ export function ChatAssistant({ open, onClose, ctx, name }: { open: boolean; onC
       setTyping(false);
     }, 450);
   };
+
+  // A question handed over from elsewhere (e.g. a notification's "Ask why")
+  const asked = useRef(0);
+  useEffect(() => {
+    if (open && question && question.n !== asked.current) {
+      asked.current = question.n;
+      ask(question.q);
+    }
+  });
 
   const first = name.split(" ")[0] || "there";
 

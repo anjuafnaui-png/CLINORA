@@ -98,7 +98,7 @@ export function DashTopbar({
 }
 
 /* Right cluster of node 25:129: chat, notifications, divider, profile (pinned to the window's right edge) */
-export function DashProfile({ onSoon, onChat, extra = 0 }: { onSoon: (what: string) => void; onChat: () => void; extra?: number }) {
+export function DashProfile({ onSoon, onChat, onBell, unread = 0, extra = 0 }: { onSoon: (what: string) => void; onChat: () => void; onBell: () => void; unread?: number; extra?: number }) {
   const p = useProfile();
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
@@ -107,8 +107,21 @@ export function DashProfile({ onSoon, onChat, extra = 0 }: { onSoon: (what: stri
       <button type="button" aria-label="Open Clinora Assistant (24/7)" title="Clinora Assistant · 24/7" onClick={onChat} className="absolute left-[898px] top-[24px] size-[24px] border-0 bg-transparent p-0 cursor-pointer">
         <DImg src="d0382.svg" className="" style={{ inset: "8.33% 8.33% 8.33% 8.34%" }} inset="-3.75%" />
       </button>
-      <button type="button" aria-label="Notifications" onClick={() => onSoon("Notifications")} className="absolute left-[934px] top-[18px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer">
-        <DImg src="8b4c1.svg" className="inset-0" />
+      <button
+        type="button"
+        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        onClick={onBell}
+        className="absolute left-[934px] top-[18px] h-[36px] w-[32px] border-0 bg-transparent p-0 cursor-pointer"
+      >
+        <DImg src="bell.svg" className="inset-0" />
+        {unread > 0 && (
+          <span
+            key={unread}
+            className="absolute left-[16px] top-[0px] min-w-[17px] h-[17px] px-[4px] rounded-full bg-[#ff313b] border-[1.5px] border-solid border-white text-white font-bold text-[10px] leading-[14px] text-center animate-[pop_350ms_ease-out]"
+          >
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
       </button>
       <div className="absolute bg-[#eaf0f7] h-[32px] left-[975px] top-[20px] w-px" />
       <div ref={ref} className="absolute left-[992px] top-[16px] h-[40px] w-[180px]">

@@ -8,9 +8,11 @@ import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
 import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors, dashLayout } from "@/components/dashboard/panels";
 import { Toast, useToast } from "@/components/dashboard/ui";
 import { ChatAssistant } from "@/components/dashboard/chat";
+import { LIVE_NOTES, NotificationsPanel, appliedNote, recById, seedNotes, type Note } from "@/components/dashboard/notifications";
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
 
 const APPLIED_KEY = "clinora-applied-recs";
+const READ_KEY = "clinora-read-notes";
 
 function readApplied(): Record<string, number> {
   try {
@@ -60,9 +62,60 @@ export default function DashboardPage() {
       /* storage unavailable: still applied for this visit */
     }
     showToast(`Applied for ${r.dept}: ${r.done}.`);
+    const note = appliedNote(r, Date.now());
+    setNotes((list) => [note, ...list]);
+    markRead([note.id]);
   };
 
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatQ, setChatQ] = useState<{ q: string; n: number } | undefined>();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [read, setRead] = useState<Record<string, boolean>>({});
+  const unread = notes.filter((n) => !read[n.id]).length;
+
+  useEffect(() => {
+    setNotes(seedNotes(Date.now()));
+    try {
+      setRead(JSON.parse(window.localStorage.getItem(READ_KEY) || "{}"));
+    } catch {
+      /* no stored read state */
+    }
+    // New alerts arrive while the dashboard is open
+    const timers = LIVE_NOTES.map((n, i) =>
+      window.setTimeout(() => setNotes((list) => (list.some((x) => x.id === n.id) ? list : [{ ...n, at: Date.now() }, ...list])), (i + 1) * 40_000),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  const markRead = (ids: string[]) =>
+    setRead((r) => {
+      const next = { ...r };
+      ids.forEach((id) => (next[id] = true));
+      try {
+        window.localStorage.setItem(READ_KEY, JSON.stringify(next));
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+
+  const onNoteAction = (n: Note) => {
+    markRead([n.id]);
+    const a = n.action;
+    if (!a) return;
+    if (a.type === "dept") {
+      setDept(a.dept);
+      setNotifOpen(false);
+    } else if (a.type === "apply") {
+      const rec = recById(a.rec);
+      if (rec && !applied[rec.id]) apply(rec);
+    } else {
+      setNotifOpen(false);
+      setChatQ((c) => ({ q: a.q, n: (c?.n ?? 0) + 1 }));
+      setChatOpen(true);
+    }
+  };
   const soon = (what: string) => (what === "AI Assistant" ? setChatOpen(true) : showToast(`${what} is coming soon.`));
   const pickPeriod = (p: string) => setPeriod(p as Period);
 
@@ -86,7 +139,7 @@ export default function DashboardPage() {
 
             <DashSidebar onSoon={soon} />
             <DashTopbar query={query} setQuery={setQuery} period={period} setPeriod={pickPeriod} dept={dept} setDept={setDept} extra={L.extra} />
-            <DashProfile onSoon={soon} onChat={() => setChatOpen(true)} extra={L.extra} />
+            <DashProfile onSoon={soon} onChat={() => { setNotifOpen(false); setChatOpen(true); }} onBell={() => setNotifOpen((o) => !o)} unread={unread} extra={L.extra} />
 
             {/* Welcome (node 25:163) — personalised */}
             <div className="absolute left-[268px] top-[90px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
@@ -108,8 +161,19 @@ export default function DashboardPage() {
         );
       }}
     </DashShell>
-    <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} ctx={{ period, waitFactor, applied }} name={profile.name} />
-    <div className="fixed inset-x-0 bottom-0 z-50 pointer-events-none">
+    <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} ctx={{ period, waitFactor, applied }} name={profile.name} question={chatQ} />
+    <NotificationsPanel
+      open={notifOpen}
+      onClose={() => setNotifOpen(false)}
+      notes={notes}
+      read={read}
+      now={now}
+      applied={applied}
+      onRead={(id) => markRead([id])}
+      onReadAll={() => markRead(notes.map((n) => n.id))}
+      onAction={onNoteAction}
+    />
+    <div className="fixed inset-x-0 bottom-0 z-[70] pointer-events-none">
       <Toast text={toast} />
     </div>
     </>
