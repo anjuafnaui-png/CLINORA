@@ -40,23 +40,24 @@ export function KpiRow({ data, period, cardW = 279 }: { data: Kpis; period: stri
             <div className="absolute overflow-clip rounded-[8px] size-[40px] left-[18px] top-[18px]" style={{ background: k.iconBg }}>
               <DImg src={k.icon} className="left-[8px] size-[24px] top-[8px]" />
             </div>
-            <p className="absolute font-semibold leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[16px] top-[66px] m-0">{k.title}</p>
-            <div className="absolute h-[36px] left-[18px] overflow-clip right-[18px] top-[90px]">
-              <div className={`absolute flex gap-[4px] items-center left-0 overflow-clip px-[8px] py-[4px] rounded-[100px] top-[7px] ${up ? "bg-[#e2fbee]" : "bg-[#ffecee]"}`}>
-                <DIcon src="bd158.svg" size={10} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
-                <span className={`font-bold leading-[1.25] text-[13px] whitespace-nowrap ${up ? "text-[#0a9d5c]" : "text-[#e0252e]"}`}>
+            <p className="absolute font-bold leading-[1.25] left-[18px] right-[18px] text-[#101727] text-[18px] top-[66px] m-0">{k.title}</p>
+            {/* change vs previous period: top-right, beside the icon */}
+            <div className="absolute right-[18px] top-[18px] h-[40px] flex flex-col items-end justify-center gap-[3px]">
+              <span className={`flex gap-[4px] items-center px-[10px] py-[3px] rounded-[100px] ${up ? "bg-[#d3f8e4]" : "bg-[#ffe1e4]"}`}>
+                <DIcon src="bd158.svg" size={12} className={up ? "" : "rotate-180 hue-rotate-[200deg] saturate-200"} />
+                <span className={`font-bold leading-[1.25] text-[15px] whitespace-nowrap ${up ? "text-[#078a50]" : "text-[#d01a24]"}`}>
                   {up ? "+" : "−"}
                   {Math.abs(d)}%
                 </span>
-              </div>
-              <p className="absolute font-medium leading-[1.25] text-[#52637d] text-[12px] top-[12px] whitespace-nowrap m-0" style={{ left: k.vsLeft + 6 }}>
-                {vs}
-              </p>
-              <p key={data[k.key]} className="absolute right-0 font-bold leading-[1.25] text-[#101727] text-[28px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
+              </span>
+            </div>
+            <div className="absolute h-[42px] left-[18px] right-[18px] top-[92px] flex items-end justify-between gap-[8px]">
+              <p key={data[k.key]} className="shrink-0 font-extrabold leading-[1.2] text-[#101727] text-[34px] whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">
                 {data[k.key]}
               </p>
+              <span className="font-semibold leading-[1.25] text-[#3d4b63] text-[14px] whitespace-nowrap overflow-hidden text-ellipsis pb-[6px]">{vs}</span>
             </div>
-            <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[130px] h-[48px]" style={{ width: cardW - 38 }} />
+            <img alt="" src={dash(k.chart)} className="absolute left-[18px] top-[142px] h-[42px]" style={{ width: cardW - 38 }} />
           </div>
         );
       })}
