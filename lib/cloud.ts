@@ -16,13 +16,13 @@ const friendly = (m?: string) =>
   !m
     ? "Something went wrong. Please try again."
     : /invalid login/i.test(m)
-      ? "That email and password don't match. Please try again."
+      ? "That email and password don't match an account. New to Clinora? Create an account first."
       : /already registered|already been registered/i.test(m)
         ? "An account with this email already exists. Log in instead."
         : /not confirmed/i.test(m)
           ? "Please confirm your email first. Check your inbox for the link."
           : /rate limit/i.test(m)
-            ? "Too many attempts right now. Please wait a minute and try again."
+            ? "We couldn't send your confirmation email because the hourly email limit was reached. Please try again later."
             : m;
 
 /* ---------- auth ---------- */
