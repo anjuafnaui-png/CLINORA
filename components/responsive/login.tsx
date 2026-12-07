@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { HeroBackground, MarketingHeader } from "@/components/frame";
 import { store, DEFAULT_PROFILE } from "@/lib/store";
 import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
+import { isOnboarded } from "@/lib/flow";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,7 +36,7 @@ export default function LoginPage() {
     }
     const saved = store.get().profile;
     store.setProfile({ ...DEFAULT_PROFILE, ...saved, email: email.trim() });
-    router.push("/onboarding/focus");
+    router.push(isOnboarded() ? "/dashboard" : "/onboarding/focus"); // returning users go straight to their dashboard
   };
 
   return (

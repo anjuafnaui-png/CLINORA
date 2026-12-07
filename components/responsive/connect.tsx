@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/frame";
 import { FooterRow, OnboardingShell, PrimaryButton, StepHeading, TextButton } from "@/components/sidebar";
 import { store, type Source } from "@/lib/store";
@@ -56,6 +56,11 @@ export default function ConnectStep() {
   const router = useRouter();
   const [connected, setConnected] = useState<Source[]>([]);
   const [busy, setBusy] = useState<Source | null>(null);
+  // Coming back from the insight step or the dashboard: show what's already connected
+  useEffect(() => {
+    const saved = store.get().sources;
+    if (saved?.length) setConnected(saved);
+  }, []);
 
 
   const connect = (id: Source) => {

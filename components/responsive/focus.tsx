@@ -69,7 +69,7 @@ export default function FocusStep() {
       progressLabel="Step 1 of 3 · about 2 min left"
       footer={
         <FooterRow
-          left={<TextButton onClick={() => router.push("/onboarding/insight?demo=1")}>{`Skip  explore a demo hospital`}</TextButton>}
+          left={<TextButton onClick={() => { store.setSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}>{`Skip  explore a demo hospital`}</TextButton>}
           right={<PrimaryButton onClick={next} disabled={!selected.length}>Continue</PrimaryButton>}
         />
       }

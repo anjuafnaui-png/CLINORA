@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DIcon, DImg, Menu, dash, useOutside } from "./ui";
-import { ALL, DEPTS, MONTHS, chart, topDoctors, type EngineStats, type Kpis, type Metric, type Period, type Rec } from "./data";
+import { ALL, DEPTS, chart, monthList, topDoctors, type EngineStats, type Kpis, type Metric, type Period, type Rec } from "./data";
 
 /* ---------- fluid layout: extra design-px width (wd − 1440) is shared by the panels ---------- */
 
@@ -24,11 +24,34 @@ const KPIS: KpiDef[] = [
   { key: "nps", title: "Patient NPS", iconBg: "#e5f0ff", icon: "694a1.svg", vsLeft: 61, chart: "chart-nps.svg" },
 ];
 
-export function KpiRow({ data, period, cardW = 279 }: { data: Kpis; period: string; cardW?: number }) {
+export function KpiRow({ data, period, cardW = 279, locked = {} }: { data: Kpis; period: string; cardW?: number; locked?: Partial<Record<KpiDef["key"], string>> }) {
   const vs = period === "Today" ? "vs yesterday" : period === "This Week" ? "vs last week" : period === "This Quarter" ? "vs last quarter" : period === "This Year" ? "vs last year" : "vs last month";
   return (
     <div className="absolute left-[264px] top-[188px] h-[178px]" style={{ width: cardW * 4 + 48 }}>
       {KPIS.map((k, i) => {
+        const src = locked[k.key];
+        if (src)
+          return (
+            /* Same locked style as onboarding (Figma 3:1177): the source isn't connected yet */
+            <div
+              key={k.title}
+              data-locked={k.key}
+              className="absolute h-[178px] top-0 bg-gradient-to-b from-[rgba(255,255,255,0.7)] to-[rgba(250,252,255,0.6)] border-2 border-dashed border-[#b8c4d8] overflow-clip rounded-[16px]"
+              style={{ left: i * (cardW + 16), width: cardW }}
+            >
+              <div className="absolute bg-white border border-solid border-[#e3e9f3] overflow-clip rounded-[8px] size-[40px] left-[17px] top-[17px]">
+                <DImg src={k.icon} className="left-[7px] size-[24px] top-[7px]" />
+              </div>
+              <p className="absolute font-bold leading-[1.25] left-[17px] right-[17px] text-[#101727] text-[18px] top-[65px] m-0">{k.title}</p>
+              <p className="absolute font-medium leading-[1.25] left-[17px] right-[17px] text-[#52637d] text-[14px] top-[93px] m-0">Connect {src} to see this</p>
+              <a
+                href="/onboarding/connect"
+                className="absolute flex items-center justify-center bg-white border border-solid border-[#bcc9df] h-[38px] left-[17px] rounded-[12px] top-[122px] w-[104px] font-bold text-[15px] text-[#171e2d] no-underline hover:bg-[#f2f5fc]"
+              >
+                Connect
+              </a>
+            </div>
+          );
         const d = data.d[k.key];
         const up = d >= 0;
         return (
@@ -75,7 +98,14 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
   const cw = width - 32; // chart width (704 in Figma)
   const pitch = (cw - 52 - 86 - 14) / 6; // 92 in Figma
   const [tab, setTab] = useState<Metric>("Revenue");
-  const [month, setMonth] = useState<string>("Oct 2026");
+  const [months, setMonths] = useState<string[]>([]);
+  const [month, setMonth] = useState<string>("");
+  useEffect(() => {
+    // Months follow the real calendar; the current month is "This Month" (same figures as onboarding)
+    const m = monthList();
+    setMonths(m);
+    setMonth(m[m.length - 1]);
+  }, []);
   const [open, setOpen] = useState(false);
   const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
   const s = chart(tab, period, month);
@@ -126,7 +156,7 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
           </button>
           {open && (
             <Menu
-              items={[...MONTHS]}
+              items={months}
               value={month}
               onPick={(v) => {
                 setMonth(v);

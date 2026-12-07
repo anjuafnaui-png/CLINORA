@@ -10,8 +10,9 @@ import { Toast, useToast } from "@/components/dashboard/ui";
 import { ChatAssistant } from "@/components/dashboard/chat";
 import { LIVE_NOTES, NoteToast, NotificationsPanel, appliedNote, recById, seedNotes, type Done, type Note } from "@/components/dashboard/notifications";
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
+import { KPI_SOURCE, SOURCE_LABEL, connectedSources, readApplied, saveApplied, type KpiKey } from "@/lib/flow";
+import { store } from "@/lib/store";
 
-const APPLIED_KEY = "clinora-applied-recs";
 const READ_KEY = "clinora-read-notes";
 const DISMISS_KEY = "clinora-dismissed-notes";
 const DONE_KEY = "clinora-note-actions";
@@ -31,15 +32,8 @@ function save(key: string, v: unknown) {
   }
 }
 
-function readApplied(): Record<string, number> {
-  try {
-    return JSON.parse(window.localStorage.getItem(APPLIED_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-/* Figma: CLINORA › dashboard › "Dashboard" (node 25:27), 1440×1008 */
+/* Figma: CLINORA › dashboard › "Dashboard" (node 25:27), 1440×1008.
+   Opens with the same hospital data, sources and applied actions as onboarding (lib/flow.ts). */
 export default function DashboardPage() {
   const profile = useProfile();
   const [toast, showToast] = useToast();
@@ -51,11 +45,21 @@ export default function DashboardPage() {
   const [records, setRecords] = useState(120_482);
   const [now, setNow] = useState(() => Date.now());
   const [updatedAt] = useState(() => Date.now() - 2 * 60_000);
+  const [hospital, setHospital] = useState("");
+  const [locked, setLocked] = useState<Partial<Record<KpiKey, string>>>({});
 
   useEffect(() => {
     const d = new Date();
     setToday(`${d.toLocaleDateString("en-GB", { weekday: "long" })}, ${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "short" })} ${d.getFullYear()}`);
-    setApplied(readApplied());
+    setApplied(readApplied()); // includes anything applied on the onboarding insight step
+    setHospital(store.get().profile?.hospital?.trim() ?? "");
+    // KPIs whose data source wasn't connected during onboarding stay locked, as on the insight step
+    const on = connectedSources();
+    const lock: Partial<Record<KpiKey, string>> = {};
+    (Object.keys(KPI_SOURCE) as KpiKey[]).forEach((k) => {
+      if (!on.includes(KPI_SOURCE[k])) lock[k] = SOURCE_LABEL[KPI_SOURCE[k]];
+    });
+    setLocked(lock);
     // Live analysis: records keep streaming in; "updated" times keep ticking
     const t = window.setInterval(() => {
       setRecords((r) => r + 3 + Math.floor(Math.random() * 9));
@@ -73,11 +77,7 @@ export default function DashboardPage() {
   const apply = (r: Rec) => {
     const next = { ...applied, [r.id]: Date.now() };
     setApplied(next);
-    try {
-      window.localStorage.setItem(APPLIED_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable: still applied for this visit */
-    }
+    saveApplied(next);
     showToast(`Applied for ${r.dept}: ${r.done}.`);
     const note = appliedNote(r, Date.now());
     setNotes((list) => [note, ...list]);
@@ -186,12 +186,12 @@ export default function DashboardPage() {
               <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
                 Welcome, {profile.name}
               </h1>
-              <p className="absolute font-semibold left-0 text-[#52637d] text-[17px] top-[64px] m-0">
-                {dept === ALL ? "Here's what's happening across your hospital today." : `Here's what's happening in ${dept} today.`}
+              <p className="absolute font-semibold left-0 text-[#52637d] text-[17px] top-[64px] m-0 max-w-[540px] overflow-hidden text-ellipsis">
+                {dept === ALL ? `Here's what's happening across ${hospital || "your hospital"} today.` : `Here's what's happening in ${dept} today.`}
               </p>
             </div>
 
-            <KpiRow data={kpis(dept, period)} period={period} cardW={L.cardW} />
+            <KpiRow data={kpis(dept, period)} period={period} cardW={L.cardW} locked={locked} />
             <DepartmentRevenue dept={dept} setDept={setDept} period={period} width={L.leftW} />
             <TopDoctors dept={dept} period={period} query={query} onSoon={soon} x={L.rightX} width={L.rightW} />
             <AiEngine dept={dept} stats={engine(dept, waitFactor)} records={records} width={L.leftW} />

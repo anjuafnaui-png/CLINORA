@@ -1,6 +1,7 @@
 /**
  * Sample hospital data for the dashboard (no backend yet).
- * "All Departments · This Month · Oct 2026" reproduces the Figma frame exactly;
+ * "All Departments · This Month" reproduces the Figma frame exactly, and the
+ * onboarding "first insight" step reads the same figures, so both screens agree;
  * every other selection is derived from the same per-department figures.
  */
 
@@ -10,9 +11,17 @@ export const ALL = "All Departments";
 
 export const PERIODS = ["Today", "This Week", "This Month", "This Quarter", "This Year"] as const;
 export type Period = (typeof PERIODS)[number];
-export const MONTHS = ["Aug 2026", "Sep 2026", "Oct 2026", "Nov 2026", "Dec 2026"] as const;
 
-/* Monthly (Oct 2026) figures per department, in DEPTS order */
+/* The chart's month picker: the last 5 months, ending with the current one ("This Month") */
+const fmtMonth = (d: Date) => `${d.toLocaleDateString("en-GB", { month: "short" })} ${d.getFullYear()}`;
+export function monthList(now = new Date()): string[] {
+  return [4, 3, 2, 1, 0].map((k) => fmtMonth(new Date(now.getFullYear(), now.getMonth() - k, 1)));
+}
+export const currentMonth = (now = new Date()) => fmtMonth(now);
+/* Revenue/volume relative to the current month, oldest first; last month = 1/1.11 (the +11% KPI) */
+const MONTH_SCALES = [0.86, 0.89, 0.93, 0.9, 1];
+
+/* Current-month figures per department, in DEPTS order */
 const REVENUE_L = [8.2, 10.1, 9.4, 13.8, 8.9, 7.6, 8.1]; // total department revenue, ₹ lakh (chart)
 const OPD_SHARE = 62.6 / REVENUE_L.reduce((a, b) => a + b, 0); // OPD part of revenue (KPI)
 const CONSULT_W = [182, 236, 208, 305, 197, 168, 179]; // consultation mix
@@ -26,7 +35,6 @@ const WAIT = [19, 21, 16, 31, 22, 15, 14]; // avg OPD wait, minutes
 const PERIOD_SCALE: Record<Period, number> = { Today: 0.0335, "This Week": 0.234, "This Month": 1, "This Quarter": 2.95, "This Year": 11.8 };
 const PERIOD_UTIL: Record<Period, number> = { Today: -3, "This Week": -1, "This Month": 0, "This Quarter": -1, "This Year": -2 };
 const PERIOD_NPS: Record<Period, number> = { Today: 1, "This Week": 0, "This Month": 0, "This Quarter": -1, "This Year": -2 };
-const MONTH_SCALE: Record<string, number> = { "Aug 2026": 0.93, "Sep 2026": 0.97, "Oct 2026": 1, "Nov 2026": 1.04, "Dec 2026": 1.08 };
 
 /* Change vs previous period, per department (All = design values) */
 const DELTA = {
@@ -79,7 +87,8 @@ function niceTop(max: number): number {
 }
 
 export function chart(metric: Metric, period: Period, month: string): ChartData {
-  const f = PERIOD_SCALE[period] * (MONTH_SCALE[month] ?? 1);
+  const k = monthList().indexOf(month);
+  const f = PERIOD_SCALE[period] * (k < 0 ? 1 : MONTH_SCALES[k]);
   if (metric === "Utilization") {
     const values = UTIL.map((u) => Math.min(100, u + PERIOD_UTIL[period]));
     return { values, axis: ["100%", "75%", "50%", "25%", "0%"], labels: values.map((v) => `${v}%`), heights: values.map((v) => (v / 100) * BAR_SPACE) };

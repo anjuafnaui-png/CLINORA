@@ -30,6 +30,15 @@ export const store = {
   setProfile: (profile: Profile) => write({ profile }),
   setFocus: (focus: Focus[]) => write({ focus }),
   setSources: (sources: Source[]) => write({ sources }),
+  /** A new account starts a fresh onboarding: no sources, focus or dashboard history carried over. */
+  startFresh: (profile: Profile) => {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify({ profile }));
+      ["clinora-applied-recs", "clinora-read-notes", "clinora-dismissed-notes", "clinora-note-actions"].forEach((k) => window.localStorage.removeItem(k));
+    } catch {
+      /* storage unavailable */
+    }
+  },
 };
 
 /* Design defaults (as shown in the Figma frames). */

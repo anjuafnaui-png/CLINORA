@@ -1,35 +1,42 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Canvas, Img, StepProgress, UserMenu } from "@/components/exact/frame";
 import { Sidebar } from "@/components/exact/sidebar";
+import type { Kpis } from "@/components/dashboard/data";
+import { KPI_SOURCE, SOURCE_LABEL, applyRec, connectedSources, insight, readApplied, type KpiKey } from "@/lib/flow";
+import type { Source } from "@/lib/store";
 
 type Kpi = {
+  key: KpiKey;
   left: number;
   top: number;
   inner: number; // 18 for the first card, 19 for the others (Figma)
   iconBg: string;
   icon: string;
+  lockIcon: string;
   title: string;
-  delta: string;
   rowLeft: number;
   badgeW?: number;
   vsLeft: number;
   valueFrameLeft: number;
   valueTop: number;
   valueLeft: number;
-  value: string;
   chart: string;
 };
 
+/* Card slots from the Figma frame; figures come from the dashboard's data (same numbers on both screens) */
 const KPIS: Kpi[] = [
-  { left: 337, top: 256, inner: 18, iconBg: "#e2fbee", icon: "7f6b0.svg", title: "Total OPD Revenue", delta: "+11%", rowLeft: 10, vsLeft: 61, valueFrameLeft: 108, valueTop: 1, valueLeft: 31, value: "₹62.6L", chart: "chart-revenue.svg" },
-  { left: 607, top: 257, inner: 19, iconBg: "#e5f0ff", icon: "ba9b6.svg", title: "Total Consultations", delta: "+9%", rowLeft: 19, vsLeft: 61, valueFrameLeft: 105, valueTop: -1, valueLeft: 44, value: "1,284", chart: "chart-consult.svg" },
-  { left: 877, top: 258, inner: 19, iconBg: "#fff6db", icon: "bd802.svg", title: "Slot Utilization", delta: "+3%", rowLeft: 19, badgeW: 52, vsLeft: 60, valueFrameLeft: 105, valueTop: -1, valueLeft: 55, value: "87%", chart: "chart-slot.svg" },
+  { key: "revenue", left: 337, top: 256, inner: 18, iconBg: "#e2fbee", icon: "7f6b0.svg", lockIcon: "7f6b0.svg", title: "Total OPD Revenue", rowLeft: 10, vsLeft: 61, valueFrameLeft: 108, valueTop: 1, valueLeft: 31, chart: "chart-revenue.svg" },
+  { key: "consults", left: 607, top: 257, inner: 19, iconBg: "#e5f0ff", icon: "ba9b6.svg", lockIcon: "ba9b6.svg", title: "Total Consultations", rowLeft: 19, vsLeft: 61, valueFrameLeft: 105, valueTop: -1, valueLeft: 44, chart: "chart-consult.svg" },
+  { key: "util", left: 877, top: 258, inner: 19, iconBg: "#fff6db", icon: "bd802.svg", lockIcon: "bd802.svg", title: "Slot Utilization", rowLeft: 19, badgeW: 52, vsLeft: 60, valueFrameLeft: 105, valueTop: -1, valueLeft: 55, chart: "chart-slot.svg" },
+  { key: "nps", left: 1147, top: 259, inner: 19, iconBg: "#e5f0ff", icon: "694a1.svg", lockIcon: "b6f03.svg", title: "Patient NPS", rowLeft: 19, badgeW: 52, vsLeft: 60, valueFrameLeft: 105, valueTop: -1, valueLeft: 70, chart: "chart-nps.svg" },
 ];
 
-function KpiCard({ k }: { k: Kpi }) {
+const pct = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(d)}%`;
+
+function KpiCard({ k, data }: { k: Kpi; data: Kpis }) {
   const o = k.inner;
   return (
     <div
@@ -50,14 +57,14 @@ function KpiCard({ k }: { k: Kpi }) {
           <div className="relative shrink-0 size-[10px]">
             <img alt="" className="absolute block inset-0 max-w-none size-full" src="/figma/e3d6e.svg" />
           </div>
-          <p className="font-semibold leading-[1.25] relative shrink-0 text-[#279f68] text-[12px] whitespace-nowrap m-0">{k.delta}</p>
+          <p className="font-semibold leading-[1.25] relative shrink-0 text-[#279f68] text-[12px] whitespace-nowrap m-0">{pct(data.d[k.key])}</p>
         </div>
         <p className="absolute font-semibold leading-[1.25] text-[#7b8ba5] text-[11px] top-[8px] whitespace-nowrap m-0" style={{ left: k.vsLeft }}>
           vs last month
         </p>
         <div className="absolute h-[30px] overflow-clip w-[109px]" style={{ left: k.valueFrameLeft, top: k.valueTop }}>
           <p className="absolute font-bold leading-[1.25] text-[#101727] text-[24px] top-0 whitespace-nowrap m-0" style={{ left: k.valueLeft }}>
-            {k.value}
+            {data[k.key]}
           </p>
         </div>
       </div>
@@ -66,11 +73,44 @@ function KpiCard({ k }: { k: Kpi }) {
   );
 }
 
+/* Locked KPI (node 3:1177): the source behind this figure isn't connected yet */
+function LockedCard({ k, onConnect }: { k: Kpi; onConnect: () => void }) {
+  return (
+    <div
+      className="absolute bg-gradient-to-b border-2 border-[#b8c4d8] border-dashed from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)] h-[198px] w-[248px]"
+      style={{ left: k.left, top: k.top }}
+      data-locked={k.key}
+    >
+      <div className="absolute bg-white border border-[#e3e9f3] border-solid left-[17px] opacity-97 overflow-clip rounded-[8px] size-[40px] top-[17px]">
+        <Img src={k.lockIcon} className="left-[7px] size-[24px] top-[7px]" />
+      </div>
+      <p className="absolute font-semibold leading-[1.25] left-[17px] right-[17px] text-[#101727] text-[14px] top-[65px] m-0">{k.title}</p>
+      <p className="absolute font-medium leading-[1.25] left-[17px] right-[17px] text-[#7b8ba5] text-[14px] top-[91px] m-0">Connect {SOURCE_LABEL[KPI_SOURCE[k.key]]} to apply</p>
+      <button
+        type="button"
+        onClick={onConnect}
+        className="absolute bg-white border border-[#bcc9df] border-solid h-[45px] left-[17px] rounded-[16px] top-[131px] w-[112px] p-0 hover:bg-[#f2f5fc]"
+      >
+        <span className="-translate-x-1/2 absolute font-bold leading-[26px] left-[55px] text-[#171e2d] text-[18px] text-center top-[calc(50%-12.5px)] w-[112px]">
+          Connect
+        </span>
+      </button>
+    </div>
+  );
+}
+
 /* Figma frame 3:411 "first insight" */
 export default function InsightStep() {
   const router = useRouter();
+  const ins = insight();
   const [applied, setApplied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Design default (Figma): appointments + billing connected, feedback not yet
+  const [sources, setSources] = useState<Source[]>(["appointments", "billing"]);
+  useEffect(() => {
+    setSources(connectedSources());
+    setApplied(!!readApplied()[ins.rec.id]);
+  }, [ins.rec.id]);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -86,30 +126,16 @@ export default function InsightStep() {
           Your first insight is ready
         </h1>
         <p className="absolute font-normal leading-[30px] left-[338px] text-[#52637d] text-[22px] top-[194px] w-[1050px] m-0">
-          Built it from 1284 consultations across 7 departments.
+          Built from {ins.consults} consultations across {ins.depts} departments.
         </p>
 
-        {KPIS.map((k) => (
-          <KpiCard key={k.title} k={k} />
-        ))}
-
-        {/* Locked KPI (node 3:1177) */}
-        <div className="absolute bg-gradient-to-b border-2 border-[#b8c4d8] border-dashed from-[rgba(255,255,255,0.49)] to-[rgba(250,252,255,0.46)] overflow-clip rounded-[16px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.04)] h-[198px] w-[248px] left-[1147px] top-[259px]">
-          <div className="absolute bg-white border border-[#e3e9f3] border-solid left-[17px] opacity-97 overflow-clip rounded-[8px] size-[40px] top-[17px]">
-            <Img src="b6f03.svg" className="left-[7px] size-[24px] top-[7px]" />
-          </div>
-          <p className="absolute font-semibold leading-[1.25] left-[17px] right-[17px] text-[#101727] text-[14px] top-[65px] m-0">Patient NPS</p>
-          <p className="absolute font-medium leading-[1.25] left-[17px] right-[17px] text-[#7b8ba5] text-[14px] top-[91px] m-0">Connect feedback to apply</p>
-          <button
-            type="button"
-            onClick={() => router.push("/onboarding/connect")}
-            className="absolute bg-white border border-[#bcc9df] border-solid h-[45px] left-[17px] rounded-[16px] top-[131px] w-[112px] p-0 hover:bg-[#f2f5fc]"
-          >
-            <span className="-translate-x-1/2 absolute font-bold leading-[26px] left-[55px] text-[#171e2d] text-[18px] text-center top-[calc(50%-12.5px)] w-[112px]">
-              Connect
-            </span>
-          </button>
-        </div>
+        {KPIS.map((k) =>
+          sources.includes(KPI_SOURCE[k.key]) ? (
+            <KpiCard key={k.key} k={k} data={ins.kpis} />
+          ) : (
+            <LockedCard key={k.key} k={k} onConnect={() => router.push("/onboarding/connect")} />
+          ),
+        )}
 
         {/* AI recommendation (node 3:1185) */}
         <div
@@ -119,12 +145,12 @@ export default function InsightStep() {
               "linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.2) 100%), linear-gradient(180deg, rgb(247, 250, 255) 0%, rgb(234, 243, 255) 65%, rgb(245, 250, 255) 100%)",
           }}
         >
-          <p className="absolute font-bold leading-[28px] left-[64px] text-[#101727] text-[21px] top-[29px] whitespace-nowrap m-0">Clinora AI Recomendation</p>
+          <p className="absolute font-bold leading-[28px] left-[64px] text-[#101727] text-[21px] top-[29px] whitespace-nowrap m-0">Clinora AI Recommendation</p>
           <p className="absolute font-bold leading-[28px] left-[23px] text-[#101727] text-[21px] top-[78px] w-[433px] m-0">
-            Reallocate 2 neurologists to reduse patient wait time in OPD{" "}
+            {ins.rec.text.replace(/\.$/, "")}
           </p>
           <p className="absolute font-normal h-[22px] leading-[26px] left-[23px] text-[#52637d] text-[18px] top-[182px] w-[159px] m-0">Estimated impact</p>
-          <p className="absolute font-medium h-[22px] leading-[26px] left-[23px] text-[#0ba472] text-[18px] top-[208px] w-[193px] m-0">18% lower waiting time</p>
+          <p className="absolute font-medium h-[22px] leading-[26px] left-[23px] text-[#0ba472] text-[18px] top-[208px] w-[193px] m-0">{ins.rec.impact}</p>
           <p className="absolute font-normal h-[22px] leading-[26px] left-[24px] text-[#52637d] text-[18px] top-[245px] w-[193px] m-0">Updated 2 min ago.</p>
           <div className="absolute bg-[#edf2fc] left-[16px] overflow-clip rounded-[10px] size-[40px] top-[23px]">
             <Img src="de567.svg" className="left-[8px] size-[24px] top-[8px]" />
@@ -132,8 +158,9 @@ export default function InsightStep() {
           <button
             type="button"
             onClick={() => {
+              applyRec(ins.rec.id);
               setApplied(true);
-              flash("Recommendation applied. We'll track the waiting-time impact.");
+              flash("Applied. Your dashboard will track the waiting-time impact.");
             }}
             disabled={applied}
             className="absolute bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] h-[52px] left-[400px] overflow-clip rounded-[16px] top-[216px] w-[112px] border-0 p-0 hover:brightness-105 disabled:cursor-default"
@@ -144,24 +171,24 @@ export default function InsightStep() {
           </button>
 
           <div className="-translate-y-1/2 absolute bg-white border border-solid border-white h-[270px] left-[555px] overflow-clip rounded-[16px] top-[calc(50%+0.5px)] w-[475px]">
-            <p className="absolute font-extrabold leading-[28px] left-[19px] text-[#101727] text-[18px] top-[14px] whitespace-nowrap m-0">Why Clinora suggest this</p>
+            <p className="absolute font-extrabold leading-[28px] left-[19px] text-[#101727] text-[18px] top-[14px] whitespace-nowrap m-0">Why Clinora suggests this</p>
             <p className="absolute font-bold leading-[28px] left-[19px] text-[#52637d] text-[16px] top-[168px] whitespace-nowrap m-0">DATA USED</p>
             <p className="absolute font-bold h-[25px] leading-[28px] left-[75px] text-[#101727] text-[16px] top-[197px] w-[153px] m-0">Appointments &amp; OPD</p>
             <Img src="1477e.svg" className="h-[9px] left-[23px] top-[54px] w-[11px]" inset="-10% -8.18%" />
             <Img src="1477e.svg" className="h-[9px] left-[23px] top-[102px] w-[11px]" inset="-10% -8.18%" />
             <Img src="1477e.svg" className="h-[9px] left-[23px] top-[129px] w-[11px]" inset="-10% -8.18%" />
             <div className="absolute font-medium left-[49px] text-[#101727] text-[16px] top-[46px] tracking-[0.32px] whitespace-nowrap">
-              <p className="leading-[22px] m-0">OPD waits average 24 min, above your 20 min</p>
+              <p className="leading-[22px] m-0">OPD waits average {ins.wait} min, above your {ins.target} min</p>
               <p className="leading-[22px] m-0">target </p>
             </div>
             <p className="absolute font-medium leading-[22px] left-[48px] text-[#101727] text-[16px] top-[96px] tracking-[0.32px] whitespace-nowrap m-0">
-              Neurology has the busiest schedule this month.{" "}
+              {ins.busiest} has the busiest schedule this month.
             </p>
             <p className="absolute font-medium leading-[22px] left-[48px] text-[#101727] text-[16px] top-[124px] tracking-[0.32px] whitespace-nowrap m-0">
-              Slot utilization is 87%, leaving littile spare capacity.{" "}
+              Slot utilization is {ins.kpis.util}, leaving little spare capacity.
             </p>
             <p className="absolute font-medium h-[19px] leading-[22px] left-[75px] text-[#7b8ba5] text-[16px] top-[224px] tracking-[0.32px] w-[221px] m-0">
-              1,284 consultations. this month{" "}
+              {ins.consults} consultations this month
             </p>
             <Img src="2aaa4.svg" className="h-0 left-[13px] top-[162px] w-[414px]" inset="-1px 0 0 0" />
             <div className="absolute bg-[#e2fbee] left-[23px] overflow-clip rounded-[8px] size-[40px] top-[203px]">

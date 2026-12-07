@@ -3,7 +3,7 @@
  * hospital data the dashboard shows (components/dashboard/data.ts).
  * Rule-based for now; swap `answer()` for an LLM call once a backend exists.
  */
-import { ALL, DEPTS, PERIODS, RECS, chart, engine, kpis, topDoctors, type Dept, type Period } from "./data";
+import { ALL, DEPTS, PERIODS, RECS, chart, currentMonth, engine, kpis, topDoctors, type Dept, type Period } from "./data";
 
 export type Fact = { label: string; value: string; tone?: "up" | "down" | "neutral" };
 export type Reply = { text: string; facts?: Fact[]; follow?: string[] };
@@ -37,7 +37,7 @@ const vsLabel = (p: Period) => (p === "Today" ? "yesterday" : p === "This Week" 
 const inP = (p: Period) => p.toLowerCase().replace("this ", "this ");
 
 function ranking(metric: "Revenue" | "Consultations" | "Utilization", p: Period) {
-  const c = chart(metric, p, "Oct 2026");
+  const c = chart(metric, p, currentMonth());
   return DEPTS.map((d, i) => ({ d, v: c.values[i], label: c.labels[i] })).sort((a, b) => b.v - a.v);
 }
 

@@ -49,7 +49,7 @@ export default function SignupPage() {
       document.getElementById(first!)?.focus();
       return;
     }
-    store.setProfile({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim() });
+    store.startFresh({ name: name.trim(), role, hospital: hospital.trim(), email: email.trim() });
     router.push("/onboarding/focus");
   };
 

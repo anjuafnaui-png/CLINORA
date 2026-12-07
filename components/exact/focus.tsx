@@ -128,7 +128,7 @@ export default function FocusStep() {
 
         <button
           type="button"
-          onClick={() => router.push("/onboarding/insight?demo=1")}
+          onClick={() => { store.setSources(["appointments", "billing", "feedback"]); router.push("/onboarding/insight?demo=1"); }}
           className="absolute font-semibold leading-[26px] left-[374px] text-[#52637d] text-[18px] top-[946px] w-[252px] whitespace-pre-wrap bg-transparent border-0 p-0 text-left hover:text-[#101727]"
         >{`Skip  explore a demo hospital`}</button>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DIcon } from "./ui";
-import { RECS, type Rec } from "./data";
+import { RECS, currentMonth, type Rec } from "./data";
 
 /* ---------- model ---------- */
 
@@ -95,9 +95,9 @@ export function seedNotes(now: number): Note[] {
     },
     {
       id: "report-oct", kind: "info", source: "Clinora AI", at: dayAt(now, 1, 9, 5), read: true,
-      title: "October performance report is ready",
+      title: `${currentMonth(new Date(now))} month-to-date report is ready`,
       body: "Revenue +11%, consultations +9% and slot utilization 87%. ENT is the only department below last month.",
-      meta: "Monthly report · Oct 2026",
+      meta: `Monthly report · ${currentMonth(new Date(now))}`,
       action: { label: "Get summary", type: "ask", q: "How is the hospital doing this month?" },
     },
     {
