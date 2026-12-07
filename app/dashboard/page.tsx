@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useProfile } from "@/components/exact/frame";
 import { DashShell } from "@/components/dashboard/shell";
 import { DashSidebar } from "@/components/dashboard/sidebar";
@@ -8,11 +8,28 @@ import { DashProfile, DashTopbar } from "@/components/dashboard/topbar";
 import { AiEngine, AiRecommendation, DepartmentRevenue, KpiRow, TopDoctors, dashLayout } from "@/components/dashboard/panels";
 import { Toast, useToast } from "@/components/dashboard/ui";
 import { ChatAssistant } from "@/components/dashboard/chat";
-import { LIVE_NOTES, NotificationsPanel, appliedNote, recById, seedNotes, type Note } from "@/components/dashboard/notifications";
+import { LIVE_NOTES, NoteToast, NotificationsPanel, appliedNote, recById, seedNotes, type Done, type Note } from "@/components/dashboard/notifications";
 import { ALL, engine, kpis, recsFor, type Period, type Rec } from "@/components/dashboard/data";
 
 const APPLIED_KEY = "clinora-applied-recs";
 const READ_KEY = "clinora-read-notes";
+const DISMISS_KEY = "clinora-dismissed-notes";
+const DONE_KEY = "clinora-note-actions";
+
+function load<T>(key: string, fallback: T): T {
+  try {
+    return JSON.parse(window.localStorage.getItem(key) || "null") ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key: string, v: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 function readApplied(): Record<string, number> {
   try {
@@ -70,20 +87,27 @@ export default function DashboardPage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatQ, setChatQ] = useState<{ q: string; n: number } | undefined>();
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notes, setNotes] = useState<Note[]>([]);
+  const [allNotes, setNotes] = useState<Note[]>([]);
   const [read, setRead] = useState<Record<string, boolean>>({});
-  const unread = notes.filter((n) => !read[n.id]).length;
+  const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
+  const [done, setDone] = useState<Done>({});
+  const [incoming, setIncoming] = useState<Note | null>(null);
+  const notes = allNotes.filter((n) => !dismissed[n.id]);
+  const isRead = (n: Note) => read[n.id] ?? !!n.read;
+  const unread = notes.filter((n) => !isRead(n)).length;
 
   useEffect(() => {
     setNotes(seedNotes(Date.now()));
-    try {
-      setRead(JSON.parse(window.localStorage.getItem(READ_KEY) || "{}"));
-    } catch {
-      /* no stored read state */
-    }
-    // New alerts arrive while the dashboard is open
-    const timers = LIVE_NOTES.map((n, i) =>
-      window.setTimeout(() => setNotes((list) => (list.some((x) => x.id === n.id) ? list : [{ ...n, at: Date.now() }, ...list])), (i + 1) * 40_000),
+    setRead(load(READ_KEY, {}));
+    setDismissed(load(DISMISS_KEY, {}));
+    setDone(load(DONE_KEY, {}));
+    // New alerts arrive while the dashboard is open, with a toast
+    const timers = LIVE_NOTES.map(({ delay, ...n }) =>
+      window.setTimeout(() => {
+        const note = { ...n, at: Date.now() };
+        setNotes((list) => (list.some((x) => x.id === n.id) ? list : [note, ...list]));
+        setIncoming(note);
+      }, delay),
     );
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
@@ -92,11 +116,19 @@ export default function DashboardPage() {
     setRead((r) => {
       const next = { ...r };
       ids.forEach((id) => (next[id] = true));
-      try {
-        window.localStorage.setItem(READ_KEY, JSON.stringify(next));
-      } catch {
-        /* storage unavailable */
-      }
+      save(READ_KEY, next);
+      return next;
+    });
+  const dismiss = (id: string) =>
+    setDismissed((d) => {
+      const next = { ...d, [id]: true };
+      save(DISMISS_KEY, next);
+      return next;
+    });
+  const markDone = (id: string, label: string) =>
+    setDone((d) => {
+      const next = { ...d, [id]: { label, at: Date.now() } };
+      save(DONE_KEY, next);
       return next;
     });
 
@@ -110,12 +142,19 @@ export default function DashboardPage() {
     } else if (a.type === "apply") {
       const rec = recById(a.rec);
       if (rec && !applied[rec.id]) apply(rec);
+    } else if (a.type === "assign") {
+      markDone(n.id, `Assigned to ${a.to}, ${a.role}`);
+      showToast(`${a.to} (${a.role}) has been notified.`);
+    } else if (a.type === "approve") {
+      markDone(n.id, `${a.ref} approved by you`);
+      showToast(`${a.ref} approved and sent to the supplier.`);
     } else {
       setNotifOpen(false);
       setChatQ((c) => ({ q: a.q, n: (c?.n ?? 0) + 1 }));
       setChatOpen(true);
     }
   };
+  const closeIncoming = useCallback(() => setIncoming(null), []);
   const soon = (what: string) => (what === "AI Assistant" ? setChatOpen(true) : showToast(`${what} is coming soon.`));
   const pickPeriod = (p: string) => setPeriod(p as Period);
 
@@ -162,15 +201,26 @@ export default function DashboardPage() {
       }}
     </DashShell>
     <ChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} ctx={{ period, waitFactor, applied }} name={profile.name} question={chatQ} />
+    <NoteToast
+      note={notifOpen ? null : incoming}
+      onOpen={() => {
+        setIncoming(null);
+        setChatOpen(false);
+        setNotifOpen(true);
+      }}
+      onClose={closeIncoming}
+    />
     <NotificationsPanel
       open={notifOpen}
       onClose={() => setNotifOpen(false)}
       notes={notes}
       read={read}
+      done={done}
       now={now}
       applied={applied}
       onRead={(id) => markRead([id])}
       onReadAll={() => markRead(notes.map((n) => n.id))}
+      onDismiss={dismiss}
       onAction={onNoteAction}
     />
     <div className="fixed inset-x-0 bottom-0 z-[70] pointer-events-none">
