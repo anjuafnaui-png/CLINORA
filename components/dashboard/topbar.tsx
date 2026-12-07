@@ -38,7 +38,7 @@ function Dropdown({
         className="relative block bg-white h-[44px] w-full overflow-clip rounded-[16px] border-0 p-0 text-left cursor-pointer hover:shadow-[0_0_0_1px_#dce8f5]"
       >
         <DImg src={icon} className="left-[12px] size-[18px] top-[13px]" />
-        <span className="absolute font-semibold leading-[1.25] left-[38px] text-[#101727] text-[12px] top-[14.5px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ width: labelW }}>
+        <span className="absolute font-bold leading-[1.25] left-[38px] text-[#101727] text-[14px] top-[13px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ width: labelW }}>
           {value}
         </span>
         <DImg src="9ec00.svg" className="size-[14px] top-[15px] transition-transform" style={{ left: caretLeft, transform: open ? "rotate(180deg)" : "none" }} />
@@ -91,8 +91,8 @@ export function DashTopbar({
           className="dash-input dash-search absolute left-[50px] top-[10px] h-[24px] font-semibold leading-[1.25] text-[16px] text-[#101727]"
         />
       </label>
-      <Dropdown left={535 + extra / 2} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={76} caretLeft={122} />
-      <Dropdown left={699 + extra / 2} width={168} icon="a7b3f.svg" value={dept} items={DEPARTMENTS} onPick={setDept} labelW={96} caretLeft={142} />
+      <Dropdown left={535 + extra / 2} width={148} icon="256f9.svg" value={period} items={PERIODS} onPick={setPeriod} labelW={82} caretLeft={124} />
+      <Dropdown left={699 + extra / 2} width={178} icon="a7b3f.svg" value={dept} items={DEPARTMENTS} onPick={setDept} labelW={114} caretLeft={154} />
     </div>
   );
 }
@@ -116,11 +116,11 @@ export function DashProfile({ onSoon, onChat, extra = 0 }: { onSoon: (what: stri
           <span className="absolute left-0 top-0 size-[40px] rounded-full overflow-hidden">
             <img alt="" src="/dash/ffb49.png" className="absolute inset-0 size-full" />
           </span>
-          <span className="absolute flex flex-col gap-[4px] h-[35px] left-[52px] top-[2.5px] w-[102px] leading-[1.25] whitespace-nowrap overflow-hidden">
-            <span className="font-semibold text-[#101727] text-[13px] overflow-hidden text-ellipsis">{p.name}</span>
-            <span className="font-medium text-[#7b8ba5] text-[12px]">{p.role}</span>
+          <span className="absolute flex flex-col gap-[4px] h-[38px] left-[50px] top-[1px] w-[110px] leading-[1.25] whitespace-nowrap overflow-hidden">
+            <span className="font-bold text-[#101727] text-[15px] overflow-hidden text-ellipsis">{p.name}</span>
+            <span className="font-semibold text-[#52637d] text-[13px]">{p.role}</span>
           </span>
-          <DImg src="9ec00.svg" className="left-[166px] size-[14px] top-[13px] transition-transform" style={{ transform: open ? "rotate(180deg)" : "none" }} />
+          <DImg src="9ec00.svg" className="left-[168px] size-[14px] top-[13px] transition-transform" style={{ transform: open ? "rotate(180deg)" : "none" }} />
         </button>
         {open && (
           <Menu

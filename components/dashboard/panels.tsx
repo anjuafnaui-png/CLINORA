@@ -91,12 +91,12 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
         </div>
         <div className="absolute h-[42px] leading-[1.25] left-[52px] top-0 w-[303px] whitespace-nowrap">
           <p className="absolute font-bold left-0 text-[#101727] text-[19px] top-0 m-0">Department Revenue</p>
-          <p className="absolute font-medium left-0 text-[#7b8ba5] text-[13px] top-[26px] m-0">
+          <p className="absolute font-medium left-0 text-[#52637d] text-[14px] top-[25px] m-0">
             {sel >= 0 ? `${DEPTS[sel]} · ` : ""}
             {tab === "Revenue" ? "Revenue by department" : tab === "Consultations" ? "Consultations by department" : "Utilization by department"}
           </p>
         </div>
-        <div role="tablist" aria-label="Metric" className="absolute bg-[#f5f7fa] h-[32px] right-[123px] overflow-clip rounded-[100px] top-[5px] w-[214px]">
+        <div role="tablist" aria-label="Metric" className="absolute flex bg-[#f5f7fa] h-[34px] p-[2px] right-[132px] rounded-[100px] top-[4px]">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -104,12 +104,11 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`absolute flex h-[30px] items-center px-[12px] rounded-[100px] top-px border-0 cursor-pointer transition-colors ${
-                tab === t.id ? "bg-[#101722] text-white" : "bg-transparent text-[#7b8ba5] hover:text-[#101727]"
+              className={`flex h-[30px] items-center px-[12px] rounded-[100px] border-0 cursor-pointer transition-colors ${
+                tab === t.id ? "bg-[#101722] text-white" : "bg-transparent text-[#52637d] hover:text-[#101727]"
               }`}
-              style={{ left: t.left, width: tab === t.id && t.id !== "Revenue" ? undefined : t.width }}
             >
-              <span className="font-medium leading-[1.25] text-[10px] whitespace-nowrap">{t.id}</span>
+              <span className="font-semibold leading-[1.25] text-[12.5px] whitespace-nowrap">{t.id}</span>
             </button>
           ))}
         </div>
@@ -119,11 +118,11 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
             aria-haspopup="listbox"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
-            className="relative block border border-solid border-[#eaf0f7] h-[36px] w-[111px] overflow-clip rounded-[12px] bg-white p-0 text-left cursor-pointer hover:bg-[#f9fbfd]"
+            className="relative block border border-solid border-[#eaf0f7] h-[38px] w-[122px] overflow-clip rounded-[12px] bg-white p-0 text-left cursor-pointer hover:bg-[#f9fbfd]"
           >
-            <DImg src="0cd43.svg" className="left-[11px] size-[16px] top-[9px]" />
-            <span className="absolute font-medium leading-[1.25] left-[35px] text-[#101727] text-[11px] top-[10px] whitespace-nowrap">{month}</span>
-            <DImg src="40a8f.svg" className="left-[88px] size-[10px] top-[12px]" />
+            <DImg src="0cd43.svg" className="left-[11px] size-[17px] top-[10px]" />
+            <span className="absolute font-semibold leading-[1.25] left-[35px] text-[#101727] text-[13px] top-[10px] whitespace-nowrap">{month}</span>
+            <DImg src="40a8f.svg" className="left-[100px] size-[10px] top-[14px]" />
           </button>
           {open && (
             <Menu
@@ -147,7 +146,7 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
                 <img alt="" className="block max-w-none size-full" src={dash(i === 4 ? "93da1.svg" : i === 0 ? "1e4fa.png" : i === 3 ? "c610e.png" : "d1034.png")} />
               </div>
             </div>
-            <p className="-translate-x-full absolute font-normal leading-[normal] left-[38px] text-[#7b8ba5] text-[10px] text-right top-[-6px] whitespace-nowrap m-0">{s.axis[i]}</p>
+            <p className="-translate-x-full absolute font-normal leading-[normal] left-[40px] text-[#52637d] text-[12px] font-medium text-right top-[-8px] whitespace-nowrap m-0">{s.axis[i]}</p>
           </div>
         ))}
         <div className="absolute bg-[#dce8f5] h-[152px] left-[48px] top-[28px] w-px" />
@@ -173,12 +172,12 @@ export function DepartmentRevenue({ dept, setDept, period, width = 736 }: { dept
                 style={{ height: h, top: 180 - h }}
               />
               <span
-                className={`-translate-x-1/2 absolute font-semibold leading-[normal] left-[43px] text-[12px] text-center w-[86px] transition-all duration-500 ${on ? "text-[#15c977]" : "text-[#52637d]"}`}
-                style={{ top: 180 - h - 22 }}
+                className={`-translate-x-1/2 absolute font-bold leading-[normal] left-[43px] text-[13.5px] text-center w-[86px] transition-all duration-500 ${on ? "text-[#00af64]" : "text-[#101727]"}`}
+                style={{ top: 180 - h - 24 }}
               >
                 {s.labels[i]}
               </span>
-              <span className={`-translate-x-1/2 absolute font-normal leading-[normal] left-[43px] text-[10px] text-center top-[192px] w-[86px] ${on ? "text-[#2acd7c]" : "text-[#52637d]"}`}>
+              <span className={`-translate-x-1/2 absolute font-semibold leading-[normal] left-[43px] text-[12px] text-center top-[189px] w-[92px] ${on ? "text-[#00af64]" : "text-[#52637d]"}`}>
                 {d}
               </span>
             </button>
@@ -195,8 +194,7 @@ const UTIL_COLORS = ["#15c977", "#4296ff", "#ffc915"];
 
 export function TopDoctors({ dept, period, query, onSoon, x = 1016, width = 400 }: { dept: string; period: Period; query: string; onSoon: (w: string) => void; x?: number; width?: number }) {
   const iw = width - 32; // 368 in Figma
-  const k = iw / 368;
-  const cRev = 164 * k, cCons = 229 * k, cUtil = iw - 64;
+  const cUtil = iw - 64, cCons = cUtil - 82, cRev = cCons - 56;
   const q = query.trim().toLowerCase();
   const list = topDoctors(dept, period);
   return (
@@ -212,7 +210,7 @@ export function TopDoctors({ dept, period, query, onSoon, x = 1016, width = 400 
           <DIcon src="32ef7.svg" size={16} />
         </button>
       </div>
-      <div className="absolute font-medium h-[24px] leading-[1.25] left-[15px] text-[#7b8ba5] text-[10px] top-[63px] whitespace-nowrap" style={{ width: iw }}>
+      <div className="absolute font-semibold h-[24px] leading-[1.25] left-[15px] text-[#52637d] text-[12px] top-[62px] whitespace-nowrap" style={{ width: iw }}>
         <p className="absolute left-0 top-[5.5px] m-0">Doctor</p>
         <p className="absolute top-[5.5px] m-0" style={{ left: cRev }}>Revenue</p>
         <p className="absolute top-[5.5px] m-0" style={{ left: cCons }}>Consultations</p>
@@ -223,19 +221,19 @@ export function TopDoctors({ dept, period, query, onSoon, x = 1016, width = 400 
           const dim = q && !d.name.toLowerCase().includes(q) && !d.dept.toLowerCase().includes(q);
           return (
             <div key={d.name} className={`absolute border-t border-solid border-[#eaf0f7] h-[64px] left-0 transition-opacity ${dim ? "opacity-30" : ""}`} style={{ top: i * 64, width: iw }}>
-              <p className="absolute font-semibold leading-[1.25] left-0 text-[#101727] text-[11px] top-[24px] m-0">{i + 1}</p>
-              <div className="absolute h-[32px] left-[16px] top-[15px] w-[144px]">
+              <p className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[13px] top-[23px] m-0">{i + 1}</p>
+              <div className="absolute h-[34px] left-[16px] top-[14px]" style={{ width: cRev - 22 }}>
                 <img alt="" src={dash(d.img)} className="absolute left-0 top-0 size-[32px]" />
-                <div className="absolute h-[30px] leading-[1.25] left-[40px] top-px w-[104px] whitespace-nowrap">
-                  <p className="absolute font-bold left-0 text-[#101727] text-[10.5px] top-0 m-0">{d.name}</p>
-                  <p className="absolute font-medium left-0 text-[#7b8ba5] text-[10px] top-[17px] m-0">{d.dept}</p>
+                <div className="absolute h-[34px] leading-[1.25] left-[40px] top-0 right-0 whitespace-nowrap">
+                  <p className="absolute font-bold left-0 text-[#101727] text-[12.5px] top-0 m-0">{d.name}</p>
+                  <p className="absolute font-medium left-0 text-[#52637d] text-[12px] top-[18px] m-0">{d.dept}</p>
                 </div>
               </div>
-              <p className="absolute font-semibold leading-[1.25] text-[#101727] text-[11px] top-[24px] m-0" style={{ left: cRev }}>{d.revLabel}</p>
-              <p className="absolute font-medium leading-[1.25] text-[#101727] text-[11px] top-[24px] m-0" style={{ left: cCons }}>{d.consLabel}</p>
-              <div className="absolute h-[26px] top-[18px] w-[64px]" style={{ left: cUtil }}>
-                <p className="absolute font-semibold leading-[1.25] left-0 text-[#101727] text-[11px] top-0 m-0">{d.util}%</p>
-                <div className="absolute bg-[#edf2f8] h-[6px] left-0 overflow-clip rounded-[100px] top-[20px] w-[64px]">
+              <p className="absolute font-bold leading-[1.25] text-[#101727] text-[13.5px] top-[23px] m-0" style={{ left: cRev }}>{d.revLabel}</p>
+              <p className="absolute font-semibold leading-[1.25] text-[#101727] text-[13.5px] top-[23px] m-0" style={{ left: cCons }}>{d.consLabel}</p>
+              <div className="absolute h-[28px] top-[16px] w-[64px]" style={{ left: cUtil }}>
+                <p className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[13px] top-0 m-0">{d.util}%</p>
+                <div className="absolute bg-[#edf2f8] h-[6px] left-0 overflow-clip rounded-[100px] top-[22px] w-[64px]">
                   <div className="absolute h-[6px] left-0 rounded-[100px] top-0 transition-[width] duration-500" style={{ width: (d.util / 100) * 64, background: UTIL_COLORS[i] }} />
                 </div>
               </div>
@@ -270,13 +268,13 @@ export function AiEngine({ dept, stats, records, width = 736 }: { dept: string; 
           <DImg src="40e5c.svg" className="left-[8px] size-[24px] top-[8px]" />
         </div>
         <p className="absolute font-bold leading-[1.25] left-[52px] text-[#101727] text-[20px] top-[7.5px] whitespace-nowrap m-0">Clinora AI Engine</p>
-        <div className="absolute bg-[#e2fbee] h-[26px] left-[219px] overflow-clip rounded-[100px] top-[7px] w-[102px]">
-          <DImg src="aa201.svg" className="left-[12px] size-[10px] top-[8px] animate-pulse" />
-          <p className="absolute font-semibold leading-[1.25] left-[28px] text-[#00af64] text-[11px] top-[6px] whitespace-nowrap m-0">Live analysis</p>
+        <div className="absolute flex items-center gap-[6px] bg-[#e2fbee] h-[28px] left-[219px] px-[12px] rounded-[100px] top-[6px]">
+          <DIcon src="aa201.svg" size={10} className="animate-pulse" />
+          <p className="font-bold leading-[1.25] text-[#00af64] text-[13px] whitespace-nowrap m-0">Live analysis</p>
         </div>
         <div className="absolute h-[14px] right-0 top-[13px] flex items-center gap-[6px]">
           <DIcon src="8e897.svg" size={7} />
-          <p className="font-medium leading-[1.25] text-[#7b8ba5] text-[11px] whitespace-nowrap m-0">
+          <p className="font-semibold leading-[1.25] text-[#52637d] text-[13px] whitespace-nowrap m-0">
             Analyzed {records.toLocaleString("en-IN")} patient records{dept !== ALL ? ` · ${dept}` : ""}
           </p>
         </div>
@@ -287,11 +285,11 @@ export function AiEngine({ dept, stats, records, width = 736 }: { dept: string; 
         <div className="absolute top-[42px] h-[52px] w-[197px]" style={{ left: 248 + 21 }}>
           <StatBars filled={Math.floor((stats.occupancy / 100) * 9)} />
           <div className="absolute h-[52px] left-[44px] top-0 w-[153px]">
-            <p key={stats.occupancy} className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.occupancy}%</p>
-            <div className="absolute h-[15px] left-0 top-[37px] w-[153px]">
-              <p className="absolute font-medium leading-[1.25] left-0 text-[#7b8ba5] text-[12px] top-0 whitespace-nowrap m-0">Bed Occupancy</p>
-              <div className="absolute bg-[#dce8f5] h-[12px] left-[92px] top-0 w-px" />
-              <p className="absolute font-medium leading-[1.25] left-[101px] text-[#7b8ba5] text-[11px] top-0 whitespace-nowrap m-0">{stats.free} Free</p>
+            <p key={stats.occupancy} className="absolute font-extrabold leading-[1.2] left-0 text-[#101727] text-[30px] top-[-4px] whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.occupancy}%</p>
+            <div className="absolute left-0 top-[36px] flex items-center gap-[8px] whitespace-nowrap">
+              <p className="font-semibold leading-[1.25] text-[#52637d] text-[14px] m-0">Bed Occupancy</p>
+              <div className="bg-[#dce8f5] h-[14px] w-px" />
+              <p className="font-bold leading-[1.25] text-[#101727] text-[14px] m-0">{stats.free} Free</p>
             </div>
           </div>
         </div>
@@ -299,8 +297,8 @@ export function AiEngine({ dept, stats, records, width = 736 }: { dept: string; 
         <div className="absolute top-[42px] h-[52px] w-[197px]" style={{ left: 248 + seg + 21 }}>
           <StatBars filled={Math.max(1, Math.min(9, Math.round((stats.wait / 31) * 9)))} />
           <div className="absolute h-[52px] left-[44px] top-0 w-[153px]">
-            <p key={stats.wait} className="absolute font-bold leading-[1.25] left-0 text-[#101727] text-[26px] top-0 whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.wait} min</p>
-            <p className="absolute font-medium leading-[1.25] left-0 text-[#7b8ba5] text-[12px] top-[37px] whitespace-nowrap m-0">Avg. Wait Time</p>
+            <p key={stats.wait} className="absolute font-extrabold leading-[1.2] left-0 text-[#101727] text-[30px] top-[-4px] whitespace-nowrap m-0 animate-[fadein_400ms_ease-out]">{stats.wait} min</p>
+            <p className="absolute font-semibold leading-[1.25] left-0 text-[#52637d] text-[14px] top-[36px] whitespace-nowrap m-0">Avg. Wait Time</p>
           </div>
         </div>
       </div>
@@ -344,9 +342,9 @@ export function AiRecommendation({
     <div style={{ left: x, width }} className="absolute top-[745px] h-[212px] bg-gradient-to-b from-[#f7faff] via-[#eaf3ff] via-[65%] to-[#f5faff] border border-solid border-white overflow-clip rounded-[16px]">
       <div className="absolute h-[36px] left-[19px] top-[19px]" style={{ width: iw }}>
         <DImg src="c7f83.svg" className="left-0 size-[24px] top-[6px]" />
-        <p className="absolute font-semibold leading-[1.25] left-[40px] text-[#101727] text-[17px] top-[7.5px] whitespace-nowrap m-0">AI Recommendation</p>
+        <p className="absolute font-bold leading-[1.25] left-[36px] text-[#101727] text-[18px] top-[7px] whitespace-nowrap m-0">AI Recommendation</p>
         {total > 1 && (
-          <p className="absolute font-medium leading-[1.25] right-[46px] text-[#7b8ba5] text-[11px] top-[11px] whitespace-nowrap m-0">
+          <p className="absolute font-semibold leading-[1.25] right-[46px] text-[#52637d] text-[13px] top-[9.5px] whitespace-nowrap m-0">
             {i + 1} of {total} · {pending} open
           </p>
         )}
@@ -364,7 +362,7 @@ export function AiRecommendation({
         <div key={r.id} className="animate-[fadein_350ms_ease-out]">
           <div className="absolute h-[48px] left-[19px] top-[71px]" style={{ width: iw - 80 }}>
             <DImg src="bfc79.svg" className="h-[48px] left-0 top-0 w-[44px]" />
-            <p className="absolute font-medium leading-[1.4] left-[56px] text-[#101727] text-[13px] top-[6px] m-0" style={{ width: iw - 136 }}>{done ? `${r.done}.` : r.text}</p>
+            <p className="absolute font-semibold leading-[1.35] left-[56px] text-[#101727] text-[14px] top-[2px] m-0" style={{ width: iw - 136 }}>{done ? `${r.done}.` : r.text}</p>
           </div>
           <button
             type="button"
@@ -374,7 +372,7 @@ export function AiRecommendation({
               done ? "bg-[#e2fbee]" : "bg-gradient-to-b from-[#11bfb1] via-[#4071fe] via-[49.519%] to-[#adb3ff] hover:brightness-105"
             }`}
           >
-            <span className={`font-semibold leading-[1.25] text-[13px] ${done ? "text-[#00af64]" : "text-white"}`}>{done ? "Applied" : "Apply"}</span>
+            <span className={`font-bold leading-[1.25] text-[14px] ${done ? "text-[#00af64]" : "text-white"}`}>{done ? "Applied" : "Apply"}</span>
           </button>
           <div className="absolute h-0 left-[19px] top-[141px]" style={{ width: iw }}>
             <div className="absolute inset-[-1px_0_0_0]">
@@ -382,9 +380,9 @@ export function AiRecommendation({
             </div>
           </div>
           <DImg src="6b837.svg" className="left-[19px] size-[24px] top-[158px]" />
-          <p className="absolute font-medium leading-[1.25] left-[46px] text-[#7b8ba5] text-[11px] top-[155px] w-[224px] m-0">{done ? "Tracking impact" : "Estimated Impact"}</p>
-          <DImg src="35c46.svg" className="left-[47px] size-[10px] top-[178.5px]" />
-          <p className="absolute font-semibold leading-[1.25] left-[61px] text-[#15c977] text-[12px] top-[176px] whitespace-nowrap m-0">{r.impact}</p>
+          <p className="absolute font-semibold leading-[1.25] left-[48px] text-[#52637d] text-[13px] top-[152px] whitespace-nowrap m-0">{done ? "Tracking impact" : "Estimated Impact"}</p>
+          <DImg src="35c46.svg" className="left-[48px] size-[11px] top-[176.5px]" />
+          <p className="absolute font-bold leading-[1.25] left-[63px] text-[#00af64] text-[14px] top-[173px] whitespace-nowrap m-0">{r.impact}</p>
           <div className="-translate-x-1/2 absolute flex h-[46px] items-center justify-center left-[calc(50%+21px)] top-[153px] w-0">
             <div className="flex-none rotate-90">
               <div className="h-0 relative w-[46px]">
@@ -395,8 +393,8 @@ export function AiRecommendation({
             </div>
           </div>
           <DImg src="03494.svg" className="left-[calc(50%+76px)] size-[18px] top-[162px]" />
-          <p className="absolute font-medium leading-[1.25] left-[calc(50%+100px)] text-[#7b8ba5] text-[11px] top-[155px] whitespace-nowrap m-0">{done ? "Applied" : "Updated"}</p>
-          <p className="absolute font-semibold leading-[1.25] left-[calc(50%+100px)] text-[#101727] text-[12px] top-[175px] whitespace-nowrap m-0">{ago(now - (done ?? updatedAt))}</p>
+          <p className="absolute font-semibold leading-[1.25] left-[calc(50%+100px)] text-[#52637d] text-[13px] top-[152px] whitespace-nowrap m-0">{done ? "Applied" : "Updated"}</p>
+          <p className="absolute font-bold leading-[1.25] left-[calc(50%+100px)] text-[#101727] text-[14px] top-[173px] whitespace-nowrap m-0">{ago(now - (done ?? updatedAt))}</p>
         </div>
       )}
     </div>

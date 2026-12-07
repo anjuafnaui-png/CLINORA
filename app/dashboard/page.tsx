@@ -90,11 +90,11 @@ export default function DashboardPage() {
 
             {/* Welcome (node 25:163) — personalised */}
             <div className="absolute left-[268px] top-[103px] h-[86px] w-[640px] leading-[1.25] whitespace-nowrap">
-              <p className="absolute font-medium left-0 text-[#101727] text-[14px] top-0 m-0">{today}</p>
+              <p className="absolute font-semibold left-0 text-[#101727] text-[15px] top-[-2px] m-0">{today}</p>
               <h1 className="absolute font-bold left-0 text-[#101727] text-[32px] top-[22px] m-0 leading-[1.25]">
                 Welcome, {profile.name}
               </h1>
-              <p className="absolute font-medium left-0 text-[#758197] text-[16px] top-[66px] m-0">
+              <p className="absolute font-semibold left-0 text-[#52637d] text-[17px] top-[64px] m-0">
                 {dept === ALL ? "Here's what's happening across your hospital today." : `Here's what's happening in ${dept} today.`}
               </p>
             </div>
