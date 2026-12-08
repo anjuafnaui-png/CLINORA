@@ -10,17 +10,23 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 /* Figma frame 34:15 "hero final", scaled to fit the window like the other desktop screens. */
 export default function Landing() {
   const [s, setS] = useState<number | null>(null);
+  const [vh, setVh] = useState(H);
   useIsoLayoutEffect(() => {
-    // Fill the window width (one background photo, no side strips); the page scrolls if taller than the window.
-    const fit = () => setS(document.documentElement.clientWidth / W);
+    // Fill the window width (one background photo, no side strips) and never scroll:
+    // on short windows the dashboard preview is cut at the bottom edge, behind the Figma fade.
+    const fit = () => {
+      setS(window.innerWidth / W);
+      setVh(window.innerHeight);
+    };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
   const k = s ?? 1;
+  const fadeTop = Math.min(949, vh / k - 79);
 
   return (
-    <main className="relative overflow-x-hidden bg-white" style={{ opacity: s === null ? 0 : 1 }}>
+    <main className="fixed inset-0 overflow-hidden bg-[#dfe8f7]" style={{ opacity: s === null ? 0 : 1 }}>
       <div className="relative" style={{ width: W * k, height: H * k }}>
         <div data-frame="hero" className="absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: W, height: H, transform: `scale(${k})` }}>
           <img alt="" src={HERO_BG} className="absolute inset-0 size-full object-cover opacity-[0.86] pointer-events-none" />
@@ -94,7 +100,7 @@ export default function Landing() {
           <img alt="Clinora dashboard" src={DASH_PREVIEW} className="absolute left-[115px] top-[571px] h-[452px] w-[1209px] max-w-none rounded-t-[18px]" />
 
           {/* 34:2907 bottom fade */}
-          <div className="absolute left-0 top-[949px] h-[79px] w-[1440px] bg-gradient-to-b from-[rgba(223,232,247,0)] to-[#dfe8f7]" />
+          <div className="absolute left-0 h-[79px] w-[1440px] bg-gradient-to-b from-[rgba(223,232,247,0)] to-[#dfe8f7]" style={{ top: fadeTop }} />
         </div>
       </div>
     </main>
