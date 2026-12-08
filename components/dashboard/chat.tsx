@@ -195,7 +195,7 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
 
         {screen === "home" && (
           <div key="home" className="relative flex-1 min-h-0 flex flex-col animate-[blurin_450ms_ease-out]">
-            <header className="flex items-center gap-[12px] px-[22px] pt-[20px]">
+            <header className="flex items-center gap-[12px] px-[20px] pt-[20px]">
               <div className="min-w-0 flex-1 leading-[1.3]">
                 <p className="m-0 font-medium text-[14px] text-[#7b8ba5] truncate">{first},</p>
                 <p className="m-0 font-bold text-[15px] text-[#101727]">Welcome back</p>
@@ -206,8 +206,8 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
             </header>
 
             {/* live hospital pulse fills the space above the greeting */}
-            <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[16px] px-[20px] py-[12px]">
-              <Orb size={112} live />
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[14px] px-[20px] py-[16px]">
+              <Orb size={104} live />
               <p className="m-0 flex items-center gap-[7px] font-semibold text-[12.5px] text-[#52637d]">
                 <span className="relative flex size-[7px]">
                   <span className="absolute inset-0 rounded-full bg-[#00af64] opacity-50 animate-ping" />
@@ -234,22 +234,24 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
               </div>
             </div>
 
-            <div className="shrink-0 flex flex-col px-[20px] pb-[14px]">
+            <div className="shrink-0 flex flex-col px-[20px] pb-[16px]">
               <h2 className="m-0 font-bold text-[32px] leading-[1.08] tracking-[-0.03em] text-[#101727]">
                 <Words text="What should we look into" />{" "}
                 <Words text="today?" delay={5} className="text-[#7b8ba5]" />
               </h2>
-              <div className="mt-[16px] -mx-[20px] px-[20px] flex gap-[10px] overflow-x-auto no-scrollbar snap-x">
+              <div className="mt-[16px] grid grid-cols-2 gap-[10px]">
                 {STARTERS.map((s, i) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => ask(s)}
-                    style={{ animationDelay: `${300 + i * 90}ms` }}
-                    className="group/s snap-start shrink-0 w-[164px] h-[112px] flex flex-col justify-between text-left p-[14px] rounded-[16px] bg-white border border-solid border-[#eaf0f7] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] cursor-pointer transition-[border-color,box-shadow,transform] hover:border-[#c9dcff] hover:shadow-[0px_8px_24px_0px_rgba(64,113,254,0.14)] hover:-translate-y-[2px] animate-[blurin_500ms_ease-out_both]"
+                    style={{ animationDelay: `${300 + i * 80}ms` }}
+                    className="group/s min-w-0 flex items-start gap-[10px] text-left p-[12px] rounded-[16px] bg-white border border-solid border-[#eaf0f7] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] cursor-pointer transition-[border-color,box-shadow,transform] hover:border-[#c9dcff] hover:shadow-[0px_8px_24px_0px_rgba(64,113,254,0.14)] hover:-translate-y-[1px] animate-[blurin_500ms_ease-out_both]"
                   >
-                    <span className="flex items-center justify-center size-[32px] rounded-[10px] bg-[#f0f6ff]"><Sparkle /></span>
-                    <span className="font-medium text-[13.5px] leading-[1.3] text-[#101727] [text-wrap:pretty]">{s}</span>
+                    <span className="shrink-0 flex items-center justify-center size-[30px] rounded-[10px] bg-[#f0f6ff]">
+                      <Sparkle />
+                    </span>
+                    <span className="min-w-0 pt-[1px] font-semibold text-[13px] leading-[1.35] text-[#101727] [text-wrap:pretty]">{s}</span>
                   </button>
                 ))}
               </div>
@@ -312,16 +314,16 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
 
         {screen === "chat" && (
           <div key="chat" className="relative flex-1 min-h-0 flex flex-col animate-[blurin_400ms_ease-out]">
-            <div className="relative flex items-center justify-center px-[16px] pt-[18px] pb-[8px]">
+            <div className="relative flex items-center justify-center px-[20px] pt-[20px] pb-[8px]">
               <ClosePill onClick={onClose}>Close chat</ClosePill>
-              <span className="absolute right-[16px] top-[16px]">
+              <span className="absolute right-[20px] top-[18px]">
                 <GlassIcon label="New conversation" onClick={reset}>
                   <path d="M7 2.5v9M2.5 7h9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </GlassIcon>
               </span>
             </div>
 
-            <div ref={list} className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[18px] pt-[10px] pb-[18px] flex flex-col gap-[16px]" aria-live="polite">
+            <div ref={list} className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-[20px] pt-[12px] pb-[20px] flex flex-col gap-[16px]" aria-live="polite">
               {msgs.map((m) =>
                 m.from === "ceo" ? (
                   <div key={m.id} className="self-end max-w-[80%] animate-[blurin_350ms_ease-out]">
@@ -524,7 +526,7 @@ function Composer({
         e.preventDefault();
         onSend();
       }}
-      className={big ? "px-[12px] pb-[12px]" : "px-[14px] pb-[14px] pt-[4px]"}
+      className={big ? "px-[20px] pb-[16px]" : "px-[20px] pb-[16px] pt-[4px]"}
     >
       {big ? (
         <div className="rounded-[20px] bg-white border border-solid border-[#dce8f5] p-[16px] pb-[12px] flex flex-col gap-[12px] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] focus-within:border-[#4296ff] focus-within:shadow-[0_0_0_1px_#4296ff] transition-[border-color,box-shadow]">
