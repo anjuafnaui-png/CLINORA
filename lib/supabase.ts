@@ -14,6 +14,6 @@ export const SUPABASE_URL = URL;
 
 let client: SupabaseClient | null = null;
 export function supabase(): SupabaseClient {
-  if (!client) client = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  if (!client) client = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } });
   return client;
 }

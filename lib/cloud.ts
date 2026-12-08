@@ -48,6 +48,37 @@ export async function signUp(p: Profile & { password: string }): Promise<Result 
   return {};
 }
 
+/** Google sign-in: leaves for Google, comes back to /auth/callback signed in. */
+export async function signInWithGoogle(): Promise<Result> {
+  // Don't send people to a raw error page if Google isn't switched on in Supabase yet
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: ANON_JWT } });
+    const s = await r.json();
+    if (s?.external && !s.external.google) return { error: "Google sign-in isn't switched on yet. Please use your email and password for now." };
+  } catch {
+    return { error: "We couldn't reach Clinora. Check your connection and try again." };
+  }
+  const { error } = await supabase().auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: "select_account" } },
+  });
+  if (error) return { error: /provider is not enabled|Unsupported provider/i.test(error.message) ? "Google sign-in isn't switched on yet. Please use your email and password for now." : friendly(error.message) };
+  return {};
+}
+
+/** First Google sign-in: Google doesn't know the hospital, so the CEO adds it once. */
+export async function saveHospitalAndRole(hospital: string, role: string): Promise<Result> {
+  const uid = await userId();
+  if (!uid) return { error: "Your session has ended. Please sign in again." };
+  const db = supabase();
+  const a = await db.from("hospitals").update({ name: hospital }).eq("owner_id", uid);
+  const b = await db.from("profiles").update({ role }).eq("id", uid);
+  if (a.error || b.error) return { error: friendly((a.error ?? b.error)?.message) };
+  const p = store.get().profile;
+  store.setProfile({ name: p?.name ?? "", email: p?.email ?? "", hospital, role });
+  return {};
+}
+
 export async function signIn(email: string, password: string): Promise<Result & { onboarded?: boolean }> {
   const { error } = await supabase().auth.signInWithPassword({ email, password });
   if (error) return { error: friendly(error.message) };

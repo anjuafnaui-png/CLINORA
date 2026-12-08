@@ -7,6 +7,7 @@ import { HeroBackground, Icon, MarketingHeader, asset } from "@/components/frame
 import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
 import { signUp } from "@/lib/cloud";
 import { AuthNotice } from "@/components/auth-notice";
+import { GoogleButton, OrDivider } from "@/components/google-button";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_OK = (p: string) => p.length >= 8 && /\d/.test(p) && /[A-Z]/.test(p);
@@ -188,6 +189,8 @@ export default function SignupPage() {
           >
             {busy ? "Creating account…" : "Create account"}
           </button>
+          <OrDivider className="mt-[22px]" />
+          <GoogleButton className="mt-[22px] w-full" onError={(m) => setNotice({ text: m, tone: "error" })} />
 
           <p className="font-bold text-[#758197] text-center text-[16px] sm:text-[18px] tracking-[0.18px] leading-[20px] m-0 mt-[25px]">
             Already have an account?{" "}

@@ -7,6 +7,7 @@ import { HeroBackground, MarketingHeader } from "@/components/frame";
 import { Checkbox, FieldError, field, fieldError, fieldInput, fieldLabel } from "@/components/form";
 import { signIn } from "@/lib/cloud";
 import { AuthNotice } from "@/components/auth-notice";
+import { GoogleButton, OrDivider } from "@/components/google-button";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -113,6 +114,8 @@ export default function LoginPage() {
           >
             {busy ? "Logging in…" : "Log in"}
           </button>
+          <OrDivider className="mt-[22px]" />
+          <GoogleButton className="mt-[22px] w-full" onError={setNotice} />
         <AuthNotice text={notice} onClose={() => setNotice(null)} />
         </form>
 

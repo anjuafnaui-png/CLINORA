@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Canvas, Img, MarketingHeader } from "@/components/exact/frame";
 import { signIn } from "@/lib/cloud";
 import { AuthNotice } from "@/components/auth-notice";
+import { GoogleButton, OrDivider } from "@/components/google-button";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -52,7 +53,7 @@ export default function LoginPage() {
         <form
           onSubmit={submit}
           noValidate
-          className="-translate-x-1/2 -translate-y-1/2 absolute bg-white border-[#eaf1f9] border-[1.089px] border-solid h-[533.684px] left-1/2 overflow-clip rounded-[30.496px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] top-[calc(50%-0.16px)] w-[562.002px]"
+          className="-translate-x-1/2 -translate-y-1/2 absolute bg-white border-[#eaf1f9] border-[1.089px] border-solid h-[640px] left-1/2 overflow-clip rounded-[30.496px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] top-[calc(50%-0.16px)] w-[562.002px]"
         >
           <h1 className="-translate-x-1/2 absolute font-bold leading-[1.05] left-[185.98px] text-[#101727] text-[43.566px] text-center top-[42.48px] whitespace-nowrap m-0">
             Welcome back
@@ -119,11 +120,11 @@ export default function LoginPage() {
           </button>
           <p
             onClick={() => setKeep(!keep)}
-            className="-translate-x-1/2 absolute font-semibold leading-[21.783px] left-[calc(30%-17.64px)] text-[#101727] text-[17.426px] text-center top-[calc(50%+114.36px)] tracking-[0.1743px] w-[152.481px] m-0 cursor-pointer select-none"
+            className="-translate-x-1/2 absolute font-semibold leading-[21.783px] left-[calc(30%-17.64px)] text-[#101727] text-[17.426px] text-center top-[381.2px] tracking-[0.1743px] w-[152.481px] m-0 cursor-pointer select-none"
           >
             Keep me signed in
           </p>
-          <p className="-translate-x-1/2 absolute font-semibold left-[calc(80%-4.03px)] text-[#101727] text-[17.426px] text-center top-[calc(50%+114.36px)] tracking-[0.1743px] w-[147.035px] m-0 leading-[21.783px]">
+          <p className="-translate-x-1/2 absolute font-semibold left-[calc(80%-4.03px)] text-[#101727] text-[17.426px] text-center top-[381.2px] tracking-[0.1743px] w-[147.035px] m-0 leading-[21.783px]">
             <a href="mailto:support@clinora.app?subject=Reset%20password" className="text-inherit underline decoration-[4.5%] [text-underline-position:from-font]">
               Forgot password
             </a>
@@ -149,18 +150,20 @@ export default function LoginPage() {
               {busy ? "Logging in…" : "Log in"}
             </span>
           </button>
+          <OrDivider className="absolute left-[42.48px] top-[508px] w-[474.869px]" />
+          <GoogleButton className="absolute left-[42.48px] top-[538px] w-[474.869px]" onError={setNotice} />
         <AuthNotice text={notice} onClose={() => setNotice(null)} />
         </form>
 
         <div className="text-[#758197] text-center whitespace-nowrap">
-          <p className="-translate-x-1/2 absolute font-semibold left-[calc(33.33%+240.5px)] top-[809px] tracking-[0.18px] m-0">
+          <p className="-translate-x-1/2 absolute font-semibold left-[calc(33.33%+240.5px)] top-[846px] tracking-[0.18px] m-0">
             <span className="font-bold leading-[20px] text-[18px]">New to CLINORA?</span>
             <span className="leading-[20px] text-[18px]">{` `}</span>
             <Link href="/signup" className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[18px] underline">
               Get started free
             </Link>
           </p>
-          <p className="-translate-x-1/2 absolute font-bold leading-[20px] left-[calc(41.67%+121px)] text-[16px] top-[837px] tracking-[0.16px] m-0">
+          <p className="-translate-x-1/2 absolute font-bold leading-[20px] left-[calc(41.67%+121px)] text-[16px] top-[874px] tracking-[0.16px] m-0">
             Trusted by 100+ hospital leaders
           </p>
         </div>

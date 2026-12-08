@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Canvas, Img, MarketingHeader } from "@/components/exact/frame";
 import { signUp } from "@/lib/cloud";
 import { AuthNotice } from "@/components/auth-notice";
+import { GoogleButton, OrDivider } from "@/components/google-button";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_OK = (p: string) => p.length >= 8 && /\d/.test(p) && /[A-Z]/.test(p);
@@ -73,7 +74,7 @@ export default function SignupPage() {
         <form
           onSubmit={submit}
           noValidate
-          className="-translate-x-1/2 -translate-y-1/2 absolute bg-white border-[#eaf1f9] border-[1.089px] border-solid h-[734px] left-[calc(79.17%-54px)] overflow-clip rounded-[30px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] top-[calc(50%+14px)] w-[562px]"
+          className="-translate-x-1/2 -translate-y-1/2 absolute bg-white border-[#eaf1f9] border-[1.089px] border-solid h-[822px] left-[calc(79.17%-54px)] overflow-clip rounded-[30px] shadow-[0px_0px_15.03px_-8.713px_rgba(0,0,0,0.25)] top-[calc(50%+58px)] w-[562px]"
         >
           <h1 className="absolute font-bold leading-[1.05] left-[42.48px] text-[#101727] text-[43.566px] top-[42.48px] whitespace-nowrap m-0">
             Create Your Account
@@ -151,7 +152,7 @@ export default function SignupPage() {
             className={`absolute border border-solid rounded-[4px] p-0 flex items-center justify-center ${
               agree ? "bg-[#101722] border-[#101722]" : "bg-white border-[#758197]"
             } ${show("agree") ? "!border-[#d14343]" : ""}`}
-            style={{ inset: "75.75% 88.43% 21.53% 8.01%" }}
+            style={{ top: 556, left: 45, width: 20, height: 20 }}
           >
             {agree && (
               <svg width="11" height="9" viewBox="0 0 12.8 10.8" fill="none" aria-hidden>
@@ -170,7 +171,7 @@ export default function SignupPage() {
           <button
             type="submit"
             aria-disabled={!valid}
-            className={`-translate-x-1/2 absolute border-[#dce8f5] border-[1.089px] border-solid h-[56.64px] left-[calc(50%-11.5px)] overflow-clip rounded-[10.892px] top-[600.91px] w-[475px] p-0 transition-colors ${
+            className={`absolute border-[#dce8f5] border-[1.089px] border-solid h-[56.64px] left-[42.48px] overflow-clip rounded-[10.892px] top-[600.91px] w-[475px] p-0 transition-colors ${
               valid ? "bg-[#101722] hover:bg-[#1d242f]" : "bg-[#90949b]"
             }`}
           >
@@ -178,8 +179,10 @@ export default function SignupPage() {
               {busy ? "Creating account…" : "Create account"}
             </span>
           </button>
+          <OrDivider className="absolute left-[42.48px] top-[674px] w-[475px]" />
+          <GoogleButton className="absolute left-[42.48px] top-[703px] w-[475px]" onError={(m) => setNotice({ text: m, tone: "error" })} />
 
-          <p className="-translate-x-1/2 absolute font-bold left-[calc(20%+168.6px)] text-[#758197] text-center top-[682.64px] tracking-[0.18px] whitespace-nowrap m-0">
+          <p className="-translate-x-1/2 absolute font-bold left-[calc(20%+168.6px)] text-[#758197] text-center top-[778px] tracking-[0.18px] whitespace-nowrap m-0">
             <span className="leading-[20px] text-[18px]">{`Already have an account? `}</span>
             <Link href="/" className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[18px] underline">
               Log in
