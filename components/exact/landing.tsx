@@ -10,27 +10,25 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 /* Figma frame 34:15 "hero final", scaled to fit the window like the other desktop screens. */
 export default function Landing() {
   const [s, setS] = useState<number | null>(null);
-  const [vh, setVh] = useState(H);
   useIsoLayoutEffect(() => {
-    // Fill the window width (one background photo, no side strips) and never scroll:
-    // on short windows the dashboard preview is cut at the bottom edge, behind the Figma fade.
-    const fit = () => {
-      setS(window.innerWidth / W);
-      setVh(window.innerHeight);
-    };
+    // Whole frame always visible, no scrolling (same fit as the login page).
+    const fit = () => setS(Math.min(window.innerWidth / W, window.innerHeight / H));
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
   const k = s ?? 1;
-  const fadeTop = Math.min(949, vh / k - 79);
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#dfe8f7]" style={{ opacity: s === null ? 0 : 1 }}>
-      <div className="relative" style={{ width: W * k, height: H * k }}>
-        <div data-frame="hero" className="absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: W, height: H, transform: `scale(${k})` }}>
-          <img alt="" src={HERO_BG} className="absolute inset-0 size-full object-cover opacity-[0.86] pointer-events-none" />
+    <main className="fixed inset-0 overflow-hidden bg-white" style={{ opacity: s === null ? 0 : 1 }}>
+      {/* one window-wide photo; header strip and bottom fade continue past the frame on wide windows */}
+      <img alt="" src={HERO_BG} className="absolute inset-0 w-full h-full object-cover opacity-[0.86] pointer-events-none" />
+      <div className="absolute left-0 right-0 top-0 bg-white border-b border-[#dce8f5]" style={{ height: 96 * k }} />
+      <div className="absolute left-0 right-0 bg-gradient-to-b from-[rgba(223,232,247,0)] to-[#dfe8f7]" style={{ top: 949 * k, height: 79 * k }} />
+      <div className="absolute left-0 right-0 bottom-0 bg-[#dfe8f7]" style={{ top: 1024 * k }} />
 
+      <div className="relative mx-auto" style={{ width: W * k, height: H * k }}>
+        <div data-frame="hero" className="absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: W, height: H, transform: `scale(${k})` }}>
           {/* 34:2877 top bar */}
           <header className="absolute left-0 top-0 h-[96px] w-[1440px] bg-white border-b border-[#dce8f5]">
             <Link href="/" className="absolute left-[60px] top-[28px] font-bold leading-[1.25] text-[#101727] text-[26px] whitespace-nowrap no-underline">
@@ -100,7 +98,7 @@ export default function Landing() {
           <img alt="Clinora dashboard" src={DASH_PREVIEW} className="absolute left-[115px] top-[571px] h-[452px] w-[1209px] max-w-none rounded-t-[18px]" />
 
           {/* 34:2907 bottom fade */}
-          <div className="absolute left-0 h-[79px] w-[1440px] bg-gradient-to-b from-[rgba(223,232,247,0)] to-[#dfe8f7]" style={{ top: fadeTop }} />
+          <div className="absolute left-0 top-[949px] h-[79px] w-[1440px] bg-gradient-to-b from-[rgba(223,232,247,0)] to-[#dfe8f7]" />
         </div>
       </div>
     </main>
