@@ -184,7 +184,7 @@ export default function SignupPage() {
 
           <p className="-translate-x-1/2 absolute font-bold left-[calc(20%+168.6px)] text-[#758197] text-center top-[778px] tracking-[0.18px] whitespace-nowrap m-0">
             <span className="leading-[20px] text-[18px]">{`Already have an account? `}</span>
-            <Link href="/" className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[18px] underline">
+            <Link href="/login" className="decoration-[7%] decoration-solid font-extrabold leading-[20px] text-[#101727] text-[18px] underline">
               Log in
             </Link>
           </p>

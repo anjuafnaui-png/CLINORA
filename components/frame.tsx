@@ -77,7 +77,7 @@ export function useProfile(): Profile {
 export function MarketingHeader() {
   return (
     <header className="relative z-10 bg-white border-b border-[#dce8f5] h-[72px] md:h-[96px] flex items-center justify-between px-4 sm:px-[59px] md:pr-[71px]">
-      <p className="font-extrabold leading-[1.25] text-[#101727] text-[22px] md:text-[26px] m-0">CLINORA</p>
+      <a href="/" className="font-extrabold leading-[1.25] text-[#101727] text-[22px] md:text-[26px] m-0 no-underline">CLINORA</a>
       <a
         href="mailto:demo@clinora.app?subject=Book%20a%20demo"
         className="bg-[#101722] h-[40px] md:h-[48px] w-[132px] md:w-[164px] rounded-[12px] flex items-center justify-center font-bold text-[#f3f3f1] text-[15px] md:text-[16px] tracking-[0.16px] no-underline hover:opacity-90"

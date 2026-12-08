@@ -94,7 +94,7 @@ export default function AuthCallback() {
               <p className="m-0 font-bold text-[28px] text-[#101727]">Couldn&apos;t sign you in</p>
               <p className="m-0 mt-[12px] font-semibold text-[17px] leading-[1.45] text-[#52637d]">{problem}</p>
               <Link
-                href="/"
+                href="/login"
                 className="mt-[28px] flex items-center justify-center w-full h-[56.636px] bg-[#101722] rounded-[10.892px] font-bold text-[19.605px] text-white no-underline hover:bg-[#1d242f]"
               >
                 Back to log in

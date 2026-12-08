@@ -173,11 +173,11 @@ export function MarketingHeader({ onDemo }: { onDemo?: () => void }) {
           Book a demo
         </span>
       </button>
-      <div className="absolute h-[36px] left-[44px] overflow-clip top-[28px] w-[200px]">
+      <a href="/" className="absolute h-[36px] left-[44px] overflow-clip top-[28px] w-[200px] no-underline">
         <p className="absolute font-extrabold leading-[1.25] left-[16px] text-[#101727] text-[26px] top-0 whitespace-nowrap m-0">
           CLINORA
         </p>
-      </div>
+      </a>
     </div>
   );
 }

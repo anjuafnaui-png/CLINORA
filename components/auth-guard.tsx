@@ -11,9 +11,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     supabase()
       .auth.getSession()
       .then(({ data }) => {
-        if (!data.session) router.replace("/");
+        if (!data.session) router.replace("/login");
       });
-    const { data } = supabase().auth.onAuthStateChange((e) => e === "SIGNED_OUT" && router.replace("/"));
+    const { data } = supabase().auth.onAuthStateChange((e) => e === "SIGNED_OUT" && router.replace("/login"));
     return () => data.subscription.unsubscribe();
   }, [router]);
   return <>{children}</>;

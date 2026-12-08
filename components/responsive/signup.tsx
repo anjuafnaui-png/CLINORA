@@ -194,7 +194,7 @@ export default function SignupPage() {
 
           <p className="font-bold text-[#758197] text-center text-[16px] sm:text-[18px] tracking-[0.18px] leading-[20px] m-0 mt-[25px]">
             Already have an account?{" "}
-            <Link href="/" className="font-extrabold text-[#101727] underline decoration-[7%]">Log in</Link>
+            <Link href="/login" className="font-extrabold text-[#101727] underline decoration-[7%]">Log in</Link>
           </p>
         <AuthNotice text={notice?.text ?? null} tone={notice?.tone} onClose={() => setNotice(null)} />
         </form>
