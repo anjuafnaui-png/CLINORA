@@ -126,3 +126,26 @@ button:disabled {
   0%, 100% { opacity: 1; filter: none; }
   50% { opacity: 0.82; filter: drop-shadow(0 0 3px rgba(66, 150, 255, 0.35)); }
 }
+
+/* Assistant + notifications: AI-gradient motion (design-system colours only) */
+@keyframes orbspin {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.ai-shimmer {
+  background: linear-gradient(90deg, #52637d 0%, #52637d 35%, #4071fe 50%, #11bfb1 58%, #52637d 70%, #52637d 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+.ai-ring {
+  background: conic-gradient(from 0deg, #11bfb1, #4071fe, #adb3ff, #11bfb1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-shimmer, .animate-\[orbspin_6s_linear_infinite\] { animation: none; }
+}
