@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { STARTERS, answer, type Ctx, type Reply } from "./assistant";
+import { ALL, engine, kpis } from "./data";
 
 type Msg = { id: number; from: "ceo" | "ai"; at: number } & Partial<Reply> & { text: string };
 
@@ -166,6 +167,13 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
   };
 
   const first = name.split(" ")[0] || "there";
+  const k = kpis(ALL, ctx.period);
+  const eng = engine(ALL, ctx.waitFactor);
+  const pulse = [
+    { label: "Revenue", value: k.revenue, delta: `${k.d.revenue >= 0 ? "+" : "−"}${Math.abs(k.d.revenue)}%`, good: k.d.revenue >= 0, q: "How is the hospital doing this month?" },
+    { label: "OPD wait", value: `${eng.wait} min`, q: "Why is the OPD wait time high?" },
+    { label: "Beds", value: `${eng.occupancy}%`, q: "How many beds are free?" },
+  ];
   const screen: "home" | "voice" | "chat" = voice ? "voice" : msgs.length || typing ? "chat" : "home";
 
   return (
@@ -187,8 +195,7 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
 
         {screen === "home" && (
           <div key="home" className="relative flex-1 min-h-0 flex flex-col animate-[blurin_450ms_ease-out]">
-            <header className="flex items-center gap-[12px] px-[20px] pt-[20px]">
-              <Orb size={42} />
+            <header className="flex items-center gap-[12px] px-[22px] pt-[20px]">
               <div className="min-w-0 flex-1 leading-[1.3]">
                 <p className="m-0 font-medium text-[14px] text-[#7b8ba5] truncate">{first},</p>
                 <p className="m-0 font-bold text-[15px] text-[#101727]">Welcome back</p>
@@ -198,22 +205,51 @@ export function ChatAssistant({ open, onClose, ctx, name, question }: { open: bo
               </GlassIcon>
             </header>
 
-            <div className="flex-1 min-h-0 flex flex-col justify-end px-[20px] pb-[16px]">
-              <h2 className="m-0 font-bold text-[36px] leading-[1.08] tracking-[-0.03em] text-[#101727]">
+            {/* live hospital pulse fills the space above the greeting */}
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[16px] px-[20px] py-[12px]">
+              <Orb size={112} live />
+              <p className="m-0 flex items-center gap-[7px] font-semibold text-[12.5px] text-[#52637d]">
+                <span className="relative flex size-[7px]">
+                  <span className="absolute inset-0 rounded-full bg-[#00af64] opacity-50 animate-ping" />
+                  <span className="relative size-[7px] rounded-full bg-[#00af64]" />
+                </span>
+                Watching 7 departments live · {ctx.period}
+              </p>
+              <div className="flex flex-wrap justify-center gap-[8px]">
+                {pulse.map((x, i) => (
+                  <button
+                    key={x.label}
+                    type="button"
+                    onClick={() => ask(x.q)}
+                    style={{ animationDelay: `${200 + i * 90}ms` }}
+                    className="inline-flex items-center gap-[8px] h-[36px] pl-[12px] pr-[10px] rounded-full bg-white border border-solid border-[#eaf0f7] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] cursor-pointer transition-[border-color,transform] hover:border-[#c9dcff] hover:-translate-y-[1px] animate-[blurin_450ms_ease-out_both]"
+                  >
+                    <span className="font-medium text-[12px] text-[#52637d]">{x.label}</span>
+                    <span className="font-bold text-[13px] text-[#101727] tabular-nums">{x.value}</span>
+                    {x.delta && (
+                      <span className={`font-bold text-[11px] px-[6px] py-[1px] rounded-full ${x.good ? "bg-[#e2fbee] text-[#00af64]" : "bg-[#ffecee] text-[#ff313b]"}`}>{x.delta}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="shrink-0 flex flex-col px-[20px] pb-[14px]">
+              <h2 className="m-0 font-bold text-[32px] leading-[1.08] tracking-[-0.03em] text-[#101727]">
                 <Words text="What should we look into" />{" "}
                 <Words text="today?" delay={5} className="text-[#7b8ba5]" />
               </h2>
-              <div className="mt-[20px] -mx-[20px] px-[20px] flex gap-[10px] overflow-x-auto no-scrollbar snap-x">
+              <div className="mt-[16px] -mx-[20px] px-[20px] flex gap-[10px] overflow-x-auto no-scrollbar snap-x">
                 {STARTERS.map((s, i) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => ask(s)}
                     style={{ animationDelay: `${300 + i * 90}ms` }}
-                    className="group/s snap-start shrink-0 w-[148px] h-[124px] flex flex-col justify-between text-left p-[14px] rounded-[16px] bg-white border border-solid border-[#eaf0f7] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] cursor-pointer transition-[border-color,box-shadow,transform] hover:border-[#c9dcff] hover:shadow-[0px_8px_24px_0px_rgba(64,113,254,0.14)] hover:-translate-y-[2px] animate-[blurin_500ms_ease-out_both]"
+                    className="group/s snap-start shrink-0 w-[164px] h-[112px] flex flex-col justify-between text-left p-[14px] rounded-[16px] bg-white border border-solid border-[#eaf0f7] shadow-[0px_4px_20px_0px_rgba(142,172,202,0.14)] cursor-pointer transition-[border-color,box-shadow,transform] hover:border-[#c9dcff] hover:shadow-[0px_8px_24px_0px_rgba(64,113,254,0.14)] hover:-translate-y-[2px] animate-[blurin_500ms_ease-out_both]"
                   >
                     <span className="flex items-center justify-center size-[32px] rounded-[10px] bg-[#f0f6ff]"><Sparkle /></span>
-                    <span className="font-medium text-[13.5px] leading-[1.3] text-[#101727]">{s}</span>
+                    <span className="font-medium text-[13.5px] leading-[1.3] text-[#101727] [text-wrap:pretty]">{s}</span>
                   </button>
                 ))}
               </div>
@@ -468,7 +504,7 @@ function Composer({
   const field = (
     <textarea
       ref={inputRef}
-      rows={big ? 3 : 1}
+      rows={big ? 2 : 1}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
@@ -479,7 +515,7 @@ function Composer({
       }}
       placeholder={big ? "Ask Clinora a question or describe what you need" : "Ask Clinora a question"}
       aria-label="Message Clinora Assistant"
-      className={`dash-input flex-1 resize-none font-medium text-[#101727] ${big ? "text-[16px] leading-[1.45] min-h-[72px]" : "text-[15px] leading-[1.4] py-[9px] max-h-[96px]"}`}
+      className={`dash-input flex-1 resize-none font-medium text-[#101727] ${big ? "text-[16px] leading-[1.45] min-h-[48px]" : "text-[15px] leading-[1.4] py-[9px] max-h-[96px]"}`}
     />
   );
   return (
