@@ -11,7 +11,8 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 export default function Landing() {
   const [s, setS] = useState<number | null>(null);
   useIsoLayoutEffect(() => {
-    const fit = () => setS(Math.min(window.innerWidth / W, window.innerHeight / H));
+    // Fill the window width (one background photo, no side strips); the page scrolls if taller than the window.
+    const fit = () => setS(document.documentElement.clientWidth / W);
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -19,13 +20,8 @@ export default function Landing() {
   const k = s ?? 1;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-white" style={{ opacity: s === null ? 0 : 1 }}>
-      {/* full-bleed surfaces so wide or tall windows continue the frame */}
-      <img alt="" src={HERO_BG} className="absolute inset-0 w-full h-full object-cover opacity-[0.86] pointer-events-none" />
-      <div className="absolute left-0 right-0 bottom-0 bg-[#dfe8f7]" style={{ top: H * k }} />
-      <div className="absolute left-0 right-0 top-0 bg-white border-b border-[#dce8f5]" style={{ height: 96 * k }} />
-
-      <div className="relative mx-auto" style={{ width: W * k, height: H * k }}>
+    <main className="relative overflow-x-hidden bg-white" style={{ opacity: s === null ? 0 : 1 }}>
+      <div className="relative" style={{ width: W * k, height: H * k }}>
         <div data-frame="hero" className="absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: W, height: H, transform: `scale(${k})` }}>
           <img alt="" src={HERO_BG} className="absolute inset-0 size-full object-cover opacity-[0.86] pointer-events-none" />
 
